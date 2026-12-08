@@ -49,7 +49,7 @@
         <label for="intervaloSel">Intervalo de conversão</label>
         <select id="intervaloSel"></select>
       </div>
-      <div class="hint">Os dados são valores brutos de pixel: área por classe e carbono (t/ha). Nada é reclassificado ou filtrado como anomalia.</div>
+      <div class="hint">Os dados são valores brutos de pixel: área por classe e estoque de COS (t/ha). Nada é reclassificado ou filtrado como anomalia.</div>
     </div>
 
     <div class="card">
@@ -91,8 +91,8 @@
 
     <section class="kpis k6">
       <div class="kpi"><div class="l">Área total</div><div class="v" id="kArea">—</div><div class="s">ha no ano</div></div>
-      <div class="kpi"><div class="l">Carbono médio</div><div class="v" id="kCarb">—</div><div class="s">t/ha (0–30 cm)</div></div>
-      <div class="kpi"><div class="l">Estoque total</div><div class="v" id="kStock">—</div><div class="s">Mt (aprox.)</div></div>
+      <div class="kpi"><div class="l">Estoque de COS médio</div><div class="v" id="kCarb">—</div><div class="s">t/ha (0–30 cm)</div></div>
+      <div class="kpi"><div class="l">Estoque de COS total</div><div class="v" id="kStock">—</div><div class="s">Mt (aprox.)</div></div>
       <div class="kpi"><div class="l">Pixels</div><div class="v" id="kPix">—</div><div class="s">milhões no ano</div></div>
       <div class="kpi"><div class="l">Municípios</div><div class="v small" id="kMun">—</div><div class="s">com dados no recorte</div></div>
       <div class="kpi"><div class="l">Cobertura</div><div class="v small" id="kCov">—</div><div class="s">do total do PR</div></div>
@@ -108,21 +108,21 @@
 
       <section class="card" id="carbono">
         <div class="card-head">
-          <div><h2>Carbono médio por classe e ano</h2><p>t/ha dos pixels com carbono válido; todas as classes.</p></div>
+          <div><h2>Estoque de COS médio por classe e ano</h2><p>t/ha dos pixels com carbono válido; todas as classes.</p></div>
         </div>
         <div class="chart tall" id="heatChart"></div>
       </section>
 
       <section class="card">
         <div class="card-head">
-          <div><h2>Área × carbono no ano</h2><p>Cada ponto é uma classe; eixo X em ha (escala log).</p></div>
+          <div><h2>Área × estoque de COS no ano</h2><p>Cada ponto é uma classe; eixo X em ha (escala log).</p></div>
         </div>
         <div class="chart medium" id="scatterChart"></div>
       </section>
 
       <section class="card">
         <div class="card-head">
-          <div><h2>Carbono médio das classes visíveis</h2><p>Série anual; somente as classes marcadas.</p></div>
+          <div><h2>Estoque de COS médio das classes visíveis</h2><p>Série anual; somente as classes marcadas.</p></div>
         </div>
         <div class="chart medium" id="lineChart"></div>
       </section>
@@ -144,11 +144,20 @@
       <section class="card span2">
         <div class="card-head map-head">
           <div><h2>Mapa municipal</h2><p id="mapSub">Cor pelo indicador no ano selecionado. Clique num município para abrir o recorte municipal.</p></div>
-          <select id="mapMetric">
-            <option value="carbono">Carbono médio (t/ha)</option>
-            <option value="area">Área (ha)</option>
-            <option value="estoque">Estoque (Mt)</option>
-          </select>
+          <div class="map-controls">
+            <select id="mapMetric">
+              <option value="carbono">Estoque de COS médio (t/ha)</option>
+              <option value="estoque">Estoque de COS total (Mt)</option>
+              <option value="area">Área (ha)</option>
+            </select>
+            <select id="mapBase">
+              <option value="claro">Fundo claro</option>
+              <option value="escuro">Fundo escuro</option>
+              <option value="osm">OpenStreetMap</option>
+              <option value="satelite">Satélite</option>
+              <option value="nenhum">Sem fundo</option>
+            </select>
+          </div>
         </div>
         <div class="map-legend"><span class="min" id="mapMin">—</span><span class="ramp"></span><span class="max" id="mapMax">—</span></div>
         <div class="chart map" id="map"></div>

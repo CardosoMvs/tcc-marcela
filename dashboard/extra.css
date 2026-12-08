@@ -34,6 +34,12 @@
 .chart.map{height:470px}
 .map-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .map-head select{width:auto;min-width:190px}
+.map-controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.map-controls select{min-width:175px}
+@media (max-width:720px){
+  .map-controls{width:100%}
+  .map-controls select{flex:1;min-width:140px}
+}
 .map-legend{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-2);margin-top:8px}
 .map-legend .ramp{height:8px;width:180px;border-radius:99px;
   background:linear-gradient(90deg,#f7fbf5,#c7e9c0,#74c476,#238b45,#00441b)}

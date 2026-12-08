@@ -66,7 +66,7 @@ dashboard funcionar direto após o clone. As instruções de reprodução estão
 - A área de cada município é calibrada pela área oficial do IBGE (`AREA_KM2` do shapefile),
   distribuída proporcionalmente aos pixels; total = 19.929.357 ha. A área exata do pixel varia
   com a latitude (~814,4 m² em média).
-- Médias de carbono usam somente pixels com carbono válido.
+- Médias de carbono (estoque de COS médio) usam somente pixels com carbono válido.
 - `analise_areas.csv` compara shapefile, raster (área exata), cobertura MapBiomas e plataforma.
 - Fontes: IBGE (malhas 2025), MapBiomas Coleção 11 (uso) e MapBiomas Solo
   Coleção 4 (carbono, 0–30 cm).

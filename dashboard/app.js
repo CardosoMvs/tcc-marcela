@@ -49,6 +49,7 @@
     intervalo: INTERVAL_KEYS.includes("1985-2025") ? "1985-2025" : INTERVAL_KEYS[INTERVAL_KEYS.length - 1],
     visiveis: new Set(),
     mapMetric: "carbono",
+    mapBase: root.dataset.theme === "dark" ? "escuro" : "claro",
   };
 
   let lastAgg = null;
@@ -477,7 +478,7 @@
           formatter: (p) =>
             "<b>" + esc(p.name) + "</b><br>" +
             "Área: <b>" + fmt0(p.value[0]) + " ha</b><br>" +
-            "Carbono médio: <b>" + fmt1(p.value[1]) + " t/ha</b><br>" +
+            "COS médio: <b>" + fmt1(p.value[1]) + " t/ha</b><br>" +
             "Estoque: <b>" + fmt1(p.data.stock) + " Mt</b>",
         }),
         grid: { left: 66, right: 30, top: 46, bottom: 54 },
@@ -702,7 +703,7 @@
     const head =
       "<thead><tr>" +
       '<th>Classe</th><th class="num">Área (ha)</th><th class="num">% área</th>' +
-      '<th class="num">C médio (t/ha)</th><th class="num">Estoque (Mt)</th>' +
+      '<th class="num">COS médio (t/ha)</th><th class="num">Estoque (Mt)</th>' +
       '<th class="num">Ganho (ha)</th><th class="num">Perda (ha)</th><th class="num">Líquido (ha)</th>' +
       "</tr></thead>";
     const body = rows
@@ -741,12 +742,34 @@
   /* ------------------------------ mapa ------------------------------ */
   let map = null;
   let geoLayer = null;
+  let baseLayer = null;
   let selSet = new Set();
   let mapScale = { lo: 0, hi: 1 };
   let mapScaleKey = "";
+  const BASES = {
+    claro: {
+      url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+      attribution: "© Esri, HERE, Garmin, © OpenStreetMap contributors",
+      maxZoom: 16,
+    },
+    escuro: {
+      url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+      attribution: "© Esri, HERE, Garmin",
+      maxZoom: 16,
+    },
+    osm: {
+      url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      attribution: "© OpenStreetMap",
+      subdomains: "abc", maxZoom: 19,
+    },
+    satelite: {
+      url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      attribution: "© Esri, Maxar, Earthstar Geographics", maxZoom: 18,
+    },
+  };
 
   function metricLabel(m) {
-    return m === "area" ? "Área (ha)" : m === "estoque" ? "Estoque (Mt)" : "Carbono médio (t/ha)";
+    return m === "area" ? "Área (ha)" : m === "estoque" ? "Estoque de COS total (Mt)" : "Estoque de COS médio (t/ha)";
   }
   function fmtMetric(v) {
     if (v == null || !isFinite(v)) return "—";
@@ -838,16 +861,34 @@
     html += "<br>" + metricLabel(S.mapMetric) + ": <b>" + fmtMetric(raw) + "</b>";
     return html;
   }
+  function setBaseLayer(key) {
+    if (!map) return;
+    if (baseLayer) {
+      map.removeLayer(baseLayer);
+      baseLayer = null;
+    }
+    const cfg = BASES[key];
+    const el = map.getContainer();
+    if (!cfg) {
+      el.style.background = "var(--surface-2)";
+      return;
+    }
+    el.style.background = "";
+    baseLayer = L.tileLayer(cfg.url, {
+      attribution: cfg.attribution,
+      maxZoom: cfg.maxZoom || 19,
+      subdomains: cfg.subdomains || "abc",
+    }).addTo(map);
+    if (geoLayer) geoLayer.bringToFront();
+  }
+
   function initMap() {
     if (!window.L || !window.DASH_GEO) {
       $("#map").innerHTML = '<div class="empty-chart">Mapa indisponível (Leaflet/geo.js não carregou).</div>';
       return;
     }
     map = L.map("map", { zoomControl: true, attributionControl: true }).setView([-24.6, -51.2], 7);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 12,
-      attribution: "© OpenStreetMap",
-    }).addTo(map);
+    setBaseLayer(S.mapBase);
     geoLayer = L.geoJSON(window.DASH_GEO, {
       style: styleFeature,
       onEachFeature: (feature, layer) => {
@@ -945,6 +986,7 @@
     $("#anoSel").value = S.ano;
     $("#intervaloSel").value = S.intervalo;
     $("#mapMetric").value = S.mapMetric;
+    $("#mapBase").value = S.mapBase;
 
     buildUsoChecks();
     buildRegiaoOptions();
@@ -972,6 +1014,10 @@
       S.mapMetric = e.target.value;
       mapScaleKey = "";
       renderMap();
+    });
+    $("#mapBase").addEventListener("change", (e) => {
+      S.mapBase = e.target.value;
+      setBaseLayer(S.mapBase);
     });
 
     $("#topBtn").addEventListener("click", () => {
