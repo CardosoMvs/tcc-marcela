@@ -435,10 +435,10 @@
           textStyle: { color: c.text2, fontSize: 11 },
           pageTextStyle: { color: c.text2 },
         },
-        grid: { left: 58, right: 24, top: 18, bottom: 58 },
+        grid: { left: 58, right: 24, top: 32, bottom: 58 },
         xAxis: Object.assign({ type: "category", data: ANOS, boundaryGap: false }, axis(c)),
         yAxis: Object.assign(
-          { type: "value", name: "t/ha", nameTextStyle: { color: c.text2 } },
+          { type: "value", name: "t/ha", nameGap: 12, nameTextStyle: { color: c.text2 } },
           axis(c)
         ),
         series,
@@ -480,13 +480,13 @@
             "Carbono médio: <b>" + fmt1(p.value[1]) + " t/ha</b><br>" +
             "Estoque: <b>" + fmt1(p.data.stock) + " Mt</b>",
         }),
-        grid: { left: 62, right: 30, top: 20, bottom: 54 },
+        grid: { left: 66, right: 30, top: 46, bottom: 54 },
         xAxis: Object.assign(
           { type: "log", name: "ha (log)", nameTextStyle: { color: c.text2 } },
           axis(c)
         ),
         yAxis: Object.assign(
-          { type: "value", name: "t/ha", nameTextStyle: { color: c.text2 } },
+          { type: "value", name: "t/ha", nameGap: 12, nameTextStyle: { color: c.text2 } },
           axis(c)
         ),
         series: [
