@@ -63,7 +63,7 @@ dashboard funcionar direto após o clone. As instruções de reprodução estão
 
 ## Observações
 
-- Área e estoque usam a aproximação de ~819 m² por pixel (30 m × 27,3 m na
+- Área (ha) e estoque (Mt) usam a aproximação de ~819 m² por pixel (0,0819 ha; 30 m × 27,3 m na
   latitude do PR); são valores aproximados.
 - Médias de carbono usam somente pixels com carbono válido.
 - Fontes: IBGE (malhas 2025), MapBiomas Coleção 11 (uso) e MapBiomas Solo

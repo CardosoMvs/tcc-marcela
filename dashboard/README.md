@@ -50,7 +50,7 @@ agregados. Enquanto os downloads do GEE não terminam, os totais são parciais
 
 ## Cálculos
 
-- Área: `pixels × 819 m²` (pixel ~30 m × 27,3 m na grade EPSG:4326 na latitude do PR).
+- Área: `pixels × 0,0819 ha` (pixel ~30 m × 27,3 m ≈ 819 m²; 1 ha = 10.000 m²). Exibida em hectares.
   É uma aproximação; o valor exato varia com a latitude.
 - Carbono médio: `Σ carbono / nº de pixels com carbono válido`.
 - Estoque: `Σ carbono (t/ha) × 0,0819 ha / 10⁶` → Mt (aproximado).
