@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Carbono × Uso da Terra — PR (pixels brutos)</title>
-<meta name="description" content="Explorador dos pixels brutos de uso da terra (MapBiomas C11) e carbono do solo (MapBiomas Solo C4) no Paraná, 1985–2025, por município, região imediata, intermediária e estado.">
+<title>Estoque de COS × Uso e Cobertura — PR (pixels brutos)</title>
+<meta name="description" content="Explorador dos pixels brutos de uso e cobertura da terra (MapBiomas C11) e estoque de carbono orgânico do solo (MapBiomas Solo C4) no Paraná, 1985–2025, por município, região imediata, intermediária e estado.">
 <link rel="icon" type="image/png" href="icones/icon-menor.png">
 <link rel="apple-touch-icon" href="icones/icon-menor.png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -20,7 +20,7 @@
     </div>
     <div class="nav">
       <a href="#composicao">Composição</a>
-      <a href="#carbono">Carbono</a>
+      <a href="#carbono">Estoque de COS</a>
       <a href="#conversoes">Conversões</a>
       <a href="#tabela">Tabela</a>
     </div>
@@ -60,7 +60,7 @@
         <button id="allBtn">Todas</button>
         <button id="noneBtn">Nenhuma</button>
       </div>
-      <div class="hint">Os checkboxes filtram composição, carbono por classe e dispersão. O heatmap, a tabela e as conversões mostram todas as classes.</div>
+      <div class="hint">Os checkboxes filtram composição, estoque de COS por classe e dispersão. O heatmap, a tabela e as conversões mostram todas as classes.</div>
     </div>
 
     <div class="card">
@@ -74,12 +74,12 @@
   <main class="main">
     <section class="hero">
       <div class="eyebrow">Explorador de pixels brutos</div>
-      <h1>Carbono do solo e uso da terra no Paraná</h1>
+      <h1>Estoque de Carbono Orgânico do Solo (0–30 cm) e o Uso e Cobertura da Terra no Paraná</h1>
       <p class="lede">
         Cada linha dos CSVs é um pixel de ~30 m. Os gráficos agregam os valores brutos
-        de uso (MapBiomas Coleção 11) e carbono do solo (MapBiomas Solo Coleção 4) por
+        de uso e cobertura (MapBiomas Coleção 11) e estoque de carbono orgânico do solo (COS; MapBiomas Solo Coleção 4) por
         estado, região intermediária, região imediata ou município. Explore a composição,
-        o carbono por classe e as conversões entre classes de 1985 a 2025.
+        o estoque de COS por classe e as conversões entre classes de 1985 a 2025.
       </p>
       <div class="badges">
         <span class="badge">1985–2025 · 41 anos</span>
@@ -108,7 +108,7 @@
 
       <section class="card" id="carbono">
         <div class="card-head">
-          <div><h2>Estoque de COS médio por classe e ano</h2><p>t/ha dos pixels com carbono válido; todas as classes.</p></div>
+          <div><h2>Estoque de COS médio por classe e ano</h2><p>t/ha dos pixels com COS válido; todas as classes.</p></div>
         </div>
         <div class="chart tall" id="heatChart"></div>
       </section>
@@ -165,7 +165,7 @@
 
       <section class="card span2" id="tabela">
         <div class="card-head">
-          <div><h2>Tabela por classe</h2><p>Área, carbono, estoque e fluxos do intervalo. Clique numa linha para marcar/desmarcar.</p></div>
+          <div><h2>Tabela por classe</h2><p>Área, estoque de COS e fluxos do intervalo. Clique numa linha para marcar/desmarcar.</p></div>
         </div>
         <div class="table-wrap" style="max-height:520px">
           <table id="useTable"></table>

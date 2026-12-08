@@ -1,7 +1,7 @@
-# TCC Marcela — carbono do solo e uso da terra (PR)
+# TCC Marcela — Estoque de Carbono Orgânico do Solo (COS) e Uso e Cobertura da Terra (PR)
 
 Pipeline para extrair, agregar e explorar pixels de **uso da terra** (MapBiomas
-Coleção 11) e **carbono orgânico do solo** (MapBiomas Solo Coleção 4) no Paraná,
+Coleção 11) e **estoque de carbono orgânico do solo (COS)** (MapBiomas Solo Coleção 4) no Paraná,
 1985–2025.
 
 ## Dashboard
@@ -10,11 +10,11 @@ Abra **`index.html`** no navegador. Ele carrega `dashboard/data.js` e
 `dashboard/geo.js` e funciona via `file://` (ECharts e Leaflet vêm de CDN).
 
 O dashboard permite recortar por estado, região intermediária, região imediata
-ou município; escolher ano e intervalo; ver composição do uso, carbono médio
-por classe, área × carbono, conversões origem→destino, ganho/perda por classe,
+ou município; escolher ano e intervalo; ver composição do uso, estoque de COS médio
+por classe, área × estoque de COS, conversões origem→destino, ganho/perda por classe,
 mapa municipal e tabela por classe.
 
-Os valores são **brutos**: códigos originais do MapBiomas, carbono em t/ha e
+Os valores são **brutos**: códigos originais do MapBiomas, estoque de COS em t/ha e
 `0 = Sem dado`. Não há reclassificação nem filtro de anomalias.
 
 ## Pipeline
@@ -25,7 +25,7 @@ Os valores são **brutos**: códigos originais do MapBiomas, carbono em t/ha e
 
 2. **Exportação no Google Earth Engine**
    `gee/extracao.js` (Code Editor) lê os assets rasterizados e exporta um
-   GeoTIFF por município com 3 bandas de região + 41 de uso + 41 de carbono.
+   GeoTIFF por município com 3 bandas de região + 41 de uso + 41 de estoque de COS.
 
 3. **Sincronização e conversão**
    `python scripts/sync_drive_csv.py --watch --intervalo 1800` baixa os
@@ -34,7 +34,7 @@ Os valores são **brutos**: códigos originais do MapBiomas, carbono em t/ha e
 
 4. **Agregação para o dashboard**
    `python scripts/build_dashboard.py` gera `dashboard/data.js` (contagens por
-   uso/ano, somas de carbono e transições) e `dashboard/geo.js`.
+   uso/ano, somas de estoque de COS e transições) e `dashboard/geo.js`.
 
 ## Estrutura
 
@@ -66,7 +66,7 @@ dashboard funcionar direto após o clone. As instruções de reprodução estão
 - A área de cada município é calibrada pela área oficial do IBGE (`AREA_KM2` do shapefile),
   distribuída proporcionalmente aos pixels; total = 19.929.357 ha. A área exata do pixel varia
   com a latitude (~814,4 m² em média).
-- Médias de carbono (estoque de COS médio) usam somente pixels com carbono válido.
+- Médias de estoque de COS usam somente pixels com COS válido.
 - `analise_areas.csv` compara shapefile, raster (área exata), cobertura MapBiomas e plataforma.
 - Fontes: IBGE (malhas 2025), MapBiomas Coleção 11 (uso) e MapBiomas Solo
-  Coleção 4 (carbono, 0–30 cm).
+  Coleção 4 (estoque de COS, 0–30 cm).

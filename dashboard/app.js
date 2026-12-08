@@ -1,4 +1,4 @@
-/* Explorador de pixels brutos — uso x carbono (Paraná, 1985–2025) */
+/* Explorador de pixels brutos — uso x estoque de COS (Paraná, 1985–2025) */
 (() => {
   "use strict";
 
@@ -354,7 +354,7 @@
   function renderHeat(agg) {
     const rows = USOS.map((u, i) => i).filter((i) => ANOS.some((_, y) => agg.NN[y][i] > 0));
     if (!agg.presentes || !rows.length) {
-      noData("heatChart", "Sem carbono válido neste recorte.");
+      noData("heatChart", "Sem estoque de COS válido neste recorte.");
       return;
     }
     const data = [];
@@ -418,7 +418,7 @@
   function renderLine(agg) {
     const vis = Array.from(S.visiveis).filter((i) => ANOS.some((_, y) => agg.NN[y][i] > 0));
     if (!agg.presentes || !vis.length) {
-      noData("lineChart", "Sem classes visíveis com carbono válido.");
+      noData("lineChart", "Sem classes visíveis com estoque de COS válido.");
       return;
     }
     const c = colors();
@@ -468,7 +468,7 @@
       stock: stockT(agg, yi, i),
     })).filter((p) => p.a > 0 && p.c != null && isFinite(p.c));
     if (!agg.presentes || !pts.length) {
-      noData("scatterChart", "Sem área/carbono válidos no ano selecionado.");
+      noData("scatterChart", "Sem área/estoque de COS válidos no ano selecionado.");
       return;
     }
     const top = new Set(
@@ -490,7 +490,7 @@
             "<b>" + esc(p.name) + "</b><br>" +
             "Área: <b>" + fmt0(p.value[0]) + " ha</b><br>" +
             "COS médio: <b>" + fmt1(p.value[1]) + " t/ha</b><br>" +
-            "Estoque: <b>" + stockText(p.data.stock) + "</b>",
+            "Estoque de COS: <b>" + stockText(p.data.stock) + "</b>",
         }),
         grid: { left: 66, right: 30, top: 46, bottom: 54 },
         xAxis: Object.assign(
@@ -714,7 +714,7 @@
     const head =
       "<thead><tr>" +
       '<th>Classe</th><th class="num">Área (ha)</th><th class="num">% área</th>' +
-      '<th class="num">COS médio (t/ha)</th><th class="num">Estoque (Mt/Gt)</th>' +
+      '<th class="num">COS médio (t/ha)</th><th class="num">Estoque de COS (Mt/Gt)</th>' +
       '<th class="num">Ganho (ha)</th><th class="num">Perda (ha)</th><th class="num">Líquido (ha)</th>' +
       "</tr></thead>";
     const body = rows
@@ -739,7 +739,7 @@
     const [a, b] = S.intervalo.split("-");
     $("#tableNote").textContent =
       "Área e estoque no ano " + S.ano + "; ganho/perda no intervalo " + a + "–" + b +
-      ". Clique numa linha para marcar/desmarcar a classe. Área calibrada pela área oficial do IBGE de cada município; estoque aproximado.";
+      ". Clique numa linha para marcar/desmarcar a classe. Área calibrada pela área oficial do IBGE de cada município; estoque de COS aproximado.";
   }
 
   function renderVisualCharts() {

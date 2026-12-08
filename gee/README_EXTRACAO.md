@@ -1,4 +1,4 @@
-# Extração pixel a pixel — uso + carbono 1985–2025
+# Extração pixel a pixel — uso e cobertura + estoque de COS 1985–2025
 
 ## Arquitetura
 
@@ -6,7 +6,7 @@
 GEE (gee/extracao.js)
   ├─ assets de classe (01/02/03) já rasterizados e alinhados
   ├─ MapBiomas C11  → classification_1985..2025   (uso)
-  ├─ MapBiomas Solo C4 → carbon_1985..2025        (carbono, t/ha, 0–30 cm)
+  ├─ MapBiomas Solo C4 → carbon_1985..2025        (estoque de COS, t/ha, 0–30 cm)
   └─ exporta 1 GeoTIFF por município (3 + 82 bandas, grade exata de 30 m)
         ↓  baixar do Drive
 scripts/gee_tif_to_csv.py
@@ -107,7 +107,7 @@ municipio;imediata;intermediaria;uso_1985;...;uso_2025;carbono_1985;...;carbono_
 1;25;4;33;...;15;75;...;73
 ```
 
-Uma linha por pixel válido, com os números crus das bandas (se o carbono for
+Uma linha por pixel válido, com os números crus das bandas (se o estoque de COS for
 decimal no asset, sai decimal; se inteiro, sai inteiro).
 Com `--com-nomes` entram apenas `municipio_nome`, `imediata_nome` e
 `intermediaria_nome` (nomes de uso repetidos 41 vezes aumentariam demais o
@@ -152,7 +152,7 @@ Status possíveis: `OK`, `DIVERGENTE`, `AUSENTE` (export não baixado).
 
 ## Observações
 
-- **Carbono:** estoque orgânico do solo em t/ha, camada 0–30 cm
+- **Estoque de COS:** estoque orgânico do solo em t/ha, camada 0–30 cm
   (MapBiomas Solo Coleção 4), com os valores exatamente como no asset
   (inteiros ou decimais, sem escala).
 - **Anos:** a Coleção 11 e a Coleção 4 cobrem 1985–2025. O script imprime as
