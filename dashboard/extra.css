@@ -1,4 +1,14 @@
 /* Ajustes do dashboard de pixels (reaproveita os tokens do CSS original) */
+/* ---- paleta de carbono orgânico do solo (MapBiomas) ---- */
+:root{
+  --cos-1:#ffffe5; --cos-2:#fff7bc; --cos-3:#fee391; --cos-4:#fec44f;
+  --cos-5:#fe9929; --cos-6:#ec7014; --cos-7:#cc4c02; --cos-8:#993404; --cos-9:#662506;
+  --cos-ink:#993404; --cos-ink-soft:#cc4c02;
+}
+:root[data-theme="dark"]{ --cos-ink:#fec44f; --cos-ink-soft:#fe9929; }
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){ --cos-ink:#fec44f; --cos-ink-soft:#fe9929; }
+}
 .brand-logo{height:46px;width:auto;display:block}
 @media (max-width:720px){ .brand-logo{height:32px} }
 /* os logos têm texto escuro: um fundo branco único no tema escuro */
@@ -18,14 +28,14 @@
   padding:26px 30px 24px;
   border:1px solid var(--border);border-radius:18px;
   background:
-    radial-gradient(900px 380px at 92% -18%, color-mix(in srgb, var(--green) 15%, transparent), transparent 65%),
-    radial-gradient(700px 320px at -8% 120%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 65%),
+    radial-gradient(900px 380px at 92% -18%, color-mix(in srgb, var(--cos-4) 20%, transparent), transparent 65%),
+    radial-gradient(700px 320px at -8% 120%, color-mix(in srgb, var(--cos-3) 26%, transparent), transparent 65%),
     var(--surface);
   box-shadow:var(--shadow);
 }
 .hero::before{
   content:"";position:absolute;inset:0;pointer-events:none;
-  background-image:radial-gradient(color-mix(in srgb, var(--text) 9%, transparent) 1px, transparent 1.2px);
+  background-image:radial-gradient(color-mix(in srgb, var(--cos-7) 14%, transparent) 1px, transparent 1.2px);
   background-size:18px 18px;
   -webkit-mask-image:radial-gradient(620px 300px at 96% -5%, #000 0%, transparent 72%);
   mask-image:radial-gradient(620px 300px at 96% -5%, #000 0%, transparent 72%);
@@ -33,36 +43,24 @@
 }
 .hero::after{
   content:"";position:absolute;left:0;right:0;top:0;height:3px;
-  background:linear-gradient(90deg, var(--green), var(--accent) 48%, transparent 92%);
+  background:linear-gradient(90deg, var(--cos-4), var(--cos-6) 48%, var(--cos-8) 78%, transparent 94%);
   opacity:.9;
 }
 .hero-copy{position:relative;z-index:1}
-.hero .eyebrow{
-  display:inline-flex;align-items:center;gap:8px;
-  padding:5px 11px;border-radius:999px;
-  background:color-mix(in srgb, var(--green) 9%, var(--surface));
-  border:1px solid color-mix(in srgb, var(--green) 26%, var(--border));
-  color:color-mix(in srgb, var(--green) 78%, var(--text));
-  font-size:10.5px;letter-spacing:.13em;
-}
-.hero .eyebrow::before{
-  content:"";width:6px;height:6px;border-radius:50%;background:var(--green);
-  box-shadow:0 0 0 3px color-mix(in srgb, var(--green) 16%, transparent);
-}
 .hero h1{
   font-size:clamp(30px,3.3vw,46px);line-height:1.07;
-  margin:12px 0 0;max-width:1060px;letter-spacing:-.025em;
+  margin:0;max-width:1060px;letter-spacing:-.025em;
 }
 .hero .hl{
-  background:linear-gradient(180deg, transparent 64%, color-mix(in srgb, var(--green) 22%, transparent) 64%);
+  background:linear-gradient(180deg, transparent 64%, color-mix(in srgb, var(--cos-4) 38%, transparent) 64%);
   padding:0 1px;border-radius:2px;
 }
 .hero .unit{
   display:inline-block;vertical-align:middle;margin-left:9px;
   font-size:.42em;font-weight:800;letter-spacing:.01em;
-  color:color-mix(in srgb, var(--green) 82%, var(--text));
-  background:color-mix(in srgb, var(--green) 10%, var(--surface));
-  border:1px solid color-mix(in srgb, var(--green) 30%, var(--border));
+  color:var(--cos-ink);
+  background:color-mix(in srgb, var(--cos-3) 22%, var(--surface));
+  border:1px solid color-mix(in srgb, var(--cos-6) 35%, var(--border));
   border-radius:999px;padding:4px 10px;transform:translateY(-3px);
   white-space:nowrap;
 }
@@ -72,7 +70,7 @@
 }
 .hero .lede{
   max-width:880px;margin:16px 0 0;padding-left:14px;
-  border-left:3px solid color-mix(in srgb, var(--green) 45%, var(--border));
+  border-left:3px solid var(--cos-5);
   font-size:16.5px;line-height:1.6;
 }
 .hero .badges{margin-top:16px}
@@ -87,6 +85,11 @@
   .hero .h1-line{font-size:.85em}
 }
 .kpis.k6{grid-template-columns:repeat(6,minmax(0,1fr))}
+.kpi.kpi-cos{
+  border-top:3px solid var(--cos-5);
+  background:linear-gradient(180deg, color-mix(in srgb, var(--cos-3) 14%, var(--surface)) 0%, var(--surface) 70%);
+}
+.kpi.kpi-cos .l{color:color-mix(in srgb, var(--cos-ink) 55%, var(--muted))}
 @media (max-width:1500px){ .kpis.k6{grid-template-columns:repeat(3,minmax(0,1fr))} }
 @media (max-width:720px){ .kpis.k6{grid-template-columns:repeat(2,minmax(0,1fr))} }
 
@@ -116,7 +119,7 @@
 }
 .map-legend{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text-2);margin-top:8px}
 .map-legend .ramp{height:8px;width:180px;border-radius:99px;
-  background:linear-gradient(90deg,#f7fbf5,#c7e9c0,#74c476,#238b45,#00441b)}
+  background:linear-gradient(90deg,#ffffe5,#fff7bc,#fee391,#fec44f,#fe9929,#ec7014,#cc4c02,#993404,#662506)}
 .map-legend .min,.map-legend .max{font-variant-numeric:tabular-nums;color:var(--muted)}
 
 .coverage-bar{height:8px;border-radius:99px;background:var(--grid);overflow:hidden;margin:8px 0 6px}

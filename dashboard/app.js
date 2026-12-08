@@ -401,7 +401,7 @@
           left: "center",
           bottom: 0,
           textStyle: { color: c.text2, fontSize: 10 },
-          inRange: { color: ["#f7fbf5", "#c7e9c0", "#74c476", "#238b45", "#00441b"] },
+          inRange: { color: ["#ffffe5", "#fff7bc", "#fee391", "#fec44f", "#fe9929", "#ec7014", "#cc4c02", "#993404", "#662506"] },
         },
         series: [
           {
@@ -814,11 +814,15 @@
   }
   function rampColor(t) {
     const stops = [
-      [247, 251, 245],
-      [199, 233, 192],
-      [116, 196, 118],
-      [35, 139, 69],
-      [0, 68, 27],
+      [255, 255, 229],
+      [255, 247, 188],
+      [254, 227, 145],
+      [254, 196, 79],
+      [254, 153, 41],
+      [236, 112, 20],
+      [204, 76, 2],
+      [153, 52, 4],
+      [102, 37, 6],
     ];
     if (t == null || !isFinite(t)) return "#e9edf0";
     t = Math.max(0, Math.min(1, t));
