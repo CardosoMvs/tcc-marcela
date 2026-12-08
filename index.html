@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carbono × Uso da Terra — PR (pixels brutos)</title>
+<meta name="description" content="Explorador dos pixels brutos de uso da terra (MapBiomas C11) e carbono do solo (MapBiomas Solo C4) no Paraná, 1985–2025, por município, região imediata, intermediária e estado.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300b894'/%3E%3Cpath d='M8 22c4-1 6-5 8-12 2 7 4 11 8 12' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="dashboard/style.css">
+<link rel="stylesheet" href="dashboard/extra.css">
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <img class="brand-logo brand-logo-junto" src="icon0junto.png" alt="Laboratório de Pedometria e UTFPR">
+    </div>
+    <div class="nav">
+      <a href="#composicao">Composição</a>
+      <a href="#carbono">Carbono</a>
+      <a href="#conversoes">Conversões</a>
+      <a href="#tabela">Tabela</a>
+    </div>
+    <span class="badge" id="covBadge">—</span>
+    <button class="theme-btn" id="themeBtn" title="Tema claro/escuro">☾</button>
+  </div>
+</div>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="card">
+      <div class="side-title">Recorte</div>
+      <div class="field">
+        <label for="nivelSel">Nível</label>
+        <select id="nivelSel"></select>
+      </div>
+      <div class="field" id="regiaoField">
+        <label for="regiaoSel">Região</label>
+        <select id="regiaoSel"></select>
+      </div>
+      <div class="field">
+        <label for="anoSel">Ano</label>
+        <select id="anoSel"></select>
+      </div>
+      <div class="field">
+        <label for="intervaloSel">Intervalo de conversão</label>
+        <select id="intervaloSel"></select>
+      </div>
+      <div class="hint">Os dados são valores brutos de pixel: área por classe e carbono (t/ha). Nada é reclassificado ou filtrado como anomalia.</div>
+    </div>
+
+    <div class="card">
+      <div class="side-title">Classes visíveis</div>
+      <div class="use-list" id="usoChecks"></div>
+      <div class="mini-actions">
+        <button id="topBtn">Top 10</button>
+        <button id="allBtn">Todas</button>
+        <button id="noneBtn">Nenhuma</button>
+      </div>
+      <div class="hint">Os checkboxes filtram composição, carbono por classe e dispersão. O heatmap, a tabela e as conversões mostram todas as classes.</div>
+    </div>
+
+    <div class="card">
+      <div class="side-title">Cobertura dos dados</div>
+      <div class="coverage-line" id="covText">—</div>
+      <div class="coverage-bar"><i id="covBar" style="width:0"></i></div>
+      <div class="note" id="covNote"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="hero">
+      <div class="eyebrow">Explorador de pixels brutos</div>
+      <h1>Carbono do solo e uso da terra no Paraná</h1>
+      <p class="lede">
+        Cada linha dos CSVs é um pixel de ~30 m. Os gráficos agregam os valores brutos
+        de uso (MapBiomas Coleção 11) e carbono do solo (MapBiomas Solo Coleção 4) por
+        estado, região intermediária, região imediata ou município. Explore a composição,
+        o carbono por classe e as conversões entre classes de 1985 a 2025.
+      </p>
+      <div class="badges">
+        <span class="badge">1985–2025 · 41 anos</span>
+        <span class="badge">MapBiomas C11 · Solo C4</span>
+        <span class="badge">pixel ~30 m</span>
+        <span class="badge" id="covBadge2">—</span>
+      </div>
+    </section>
+
+    <section class="kpis k6">
+      <div class="kpi"><div class="l">Área total</div><div class="v" id="kArea">—</div><div class="s">km² no ano</div></div>
+      <div class="kpi"><div class="l">Carbono médio</div><div class="v" id="kCarb">—</div><div class="s">t/ha (0–30 cm)</div></div>
+      <div class="kpi"><div class="l">Estoque total</div><div class="v" id="kStock">—</div><div class="s">Mt (aprox.)</div></div>
+      <div class="kpi"><div class="l">Pixels</div><div class="v" id="kPix">—</div><div class="s">milhões no ano</div></div>
+      <div class="kpi"><div class="l">Municípios</div><div class="v small" id="kMun">—</div><div class="s">com dados no recorte</div></div>
+      <div class="kpi"><div class="l">Cobertura</div><div class="v small" id="kCov">—</div><div class="s">do total do PR</div></div>
+    </section>
+
+    <div class="grid">
+      <section class="card span2" id="composicao">
+        <div class="card-head">
+          <div><h2>Composição do uso da terra</h2><p>Área (km²) das classes marcadas, 1985–2025.</p></div>
+        </div>
+        <div class="chart medium" id="compChart"></div>
+      </section>
+
+      <section class="card" id="carbono">
+        <div class="card-head">
+          <div><h2>Carbono médio por classe e ano</h2><p>t/ha dos pixels com carbono válido; todas as classes.</p></div>
+        </div>
+        <div class="chart tall" id="heatChart"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div><h2>Área × carbono no ano</h2><p>Cada ponto é uma classe; eixo X em km² (escala log).</p></div>
+        </div>
+        <div class="chart medium" id="scatterChart"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div><h2>Carbono médio das classes visíveis</h2><p>Série anual; somente as classes marcadas.</p></div>
+        </div>
+        <div class="chart medium" id="lineChart"></div>
+      </section>
+
+      <section class="card" id="conversoes">
+        <div class="card-head">
+          <div><h2>Conversões entre classes</h2><p id="sankeySub">Fluxos de pixels que mudaram de classe no intervalo.</p></div>
+        </div>
+        <div class="chart sankey" id="sankeyChart"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div><h2>Ganho e perda por classe</h2><p>Fluxos brutos no intervalo (km²); perda aparece negativa.</p></div>
+        </div>
+        <div class="chart medium" id="netChart"></div>
+      </section>
+
+      <section class="card span2">
+        <div class="card-head map-head">
+          <div><h2>Mapa municipal</h2><p id="mapSub">Cor pelo indicador no ano selecionado. Clique num município para abrir o recorte municipal.</p></div>
+          <select id="mapMetric">
+            <option value="carbono">Carbono médio (t/ha)</option>
+            <option value="area">Área (km²)</option>
+            <option value="estoque">Estoque (Mt)</option>
+          </select>
+        </div>
+        <div class="map-legend"><span class="min" id="mapMin">—</span><span class="ramp"></span><span class="max" id="mapMax">—</span></div>
+        <div class="chart map" id="map"></div>
+      </section>
+
+      <section class="card span2" id="tabela">
+        <div class="card-head">
+          <div><h2>Tabela por classe</h2><p>Área, carbono, estoque e fluxos do intervalo. Clique numa linha para marcar/desmarcar.</p></div>
+        </div>
+        <div class="table-wrap" style="max-height:520px">
+          <table id="useTable"></table>
+        </div>
+        <div class="note" id="tableNote"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<script src="dashboard/data.js"></script>
+<script src="dashboard/geo.js"></script>
+<script src="dashboard/app.js"></script>
+</body>
+</html>

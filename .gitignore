@@ -1,0 +1,17 @@
+# Dados brutos / gerados (mantidos apenas no disco)
+csv/
+drive_download/
+csv_exemplo/
+logs/
+sync_status.csv
+raster/
+shp/
+rasterizado/*.tif
+rasterizado/preview/
+dashboard/cache/
+
+# Temporarios
+tmp_*/
+__pycache__/
+*.pyc
+2154-.txt

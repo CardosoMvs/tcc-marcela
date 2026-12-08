@@ -1,0 +1,14 @@
+image projects/laboratorio-de-pedometria/assets/TCC-marcela/01_intermediarias_30m
+image projects/laboratorio-de-pedometria/assets/TCC-marcela/02_imediatas_30m
+image projects/laboratorio-de-pedometria/assets/TCC-marcela/03_municipios_30m
+
+
+featureCollection projects/laboratorio-de-pedometria/assets/TCC-marcela/01_intermediarias_legenda
+featureCollection projects/laboratorio-de-pedometria/assets/TCC-marcela/02_imediatas_legenda
+featureCollection projects/laboratorio-de-pedometria/assets/TCC-marcela/03_municipios_legenda
+
+var col4 = ee.Image(
+  'projects/mapbiomas-public/assets/brazil/soil/collection4/' +
+  'mapbiomas_brazil_collection4_soil_carbon_v1');
+  
+  var lulc = ee.Image('projects/mapbiomas-public/assets/brazil/lulc/collection11/mapbiomas_brazil_collection11_coverage_v3');
