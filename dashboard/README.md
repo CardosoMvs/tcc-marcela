@@ -55,7 +55,7 @@ agregados. Enquanto os downloads do GEE não terminam, os totais são parciais
   Total = 19.929.357 ha (soma do shapefile); a área exata do pixel varia com a latitude
   (~814,4 m² em média).
 - Estoque de COS médio: `Σ carbono / nº de pixels com carbono válido`.
-- Estoque de COS total: `Σ carbono (t/ha) × área do pixel do município (ha) / 10⁶` → Mt.
+- Estoque de COS total: `Σ carbono (t/ha) × área do pixel do município (ha)` → t; exibido em **Mt**, ou **Gt** quando ≥ 1 bilhão de t (1 Gt).
 - Transições: contagem de pixels com classe A em `ano_a` e classe B em `ano_b`,
   comparadas na mesma grade. A diagonal (permanência) não entra nos gráficos de conversão.
 

@@ -42,6 +42,14 @@
   const esc = (s) =>
     String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  // estoque em toneladas -> Mt, ou Gt quando passa de 1 bilhão de t
+  function stockInfo(t) {
+    if (t == null || !isFinite(t)) return { num: "—", unit: "Mt", text: "—" };
+    if (t >= 1e9) return { num: fmt2(t / 1e9), unit: "Gt", text: fmt2(t / 1e9) + " Gt" };
+    return { num: fmt1(t / 1e6), unit: "Mt", text: fmt1(t / 1e6) + " Mt" };
+  }
+  const stockText = (t) => stockInfo(t).text;
+
   const S = {
     nivel: "estado",
     id: null,
@@ -187,7 +195,7 @@
 
   const areaHa = (agg, y, i) => agg.A[y][i];
   const meanC = (agg, y, i) => (agg.NN[y][i] > 0 ? agg.SM[y][i] / agg.NN[y][i] : null);
-  const stockMt = (agg, y, i) => agg.SH[y][i] / 1e6;
+  const stockT = (agg, y, i) => agg.SH[y][i];
   function totAreaHa(agg, y) {
     let s = 0;
     for (let i = 0; i < NU; i++) s += agg.A[y][i];
@@ -206,10 +214,10 @@
     }
     return n > 0 ? s / n : null;
   }
-  function totStock(agg, y) {
+  function totStockT(agg, y) {
     let s = 0;
     for (let i = 0; i < NU; i++) s += agg.SH[y][i];
-    return s / 1e6;
+    return s;
   }
 
   function top10(agg) {
@@ -256,7 +264,10 @@
     const sem = agg.presentes === 0;
     $("#kArea").textContent = sem ? "—" : fmt0(totAreaHa(agg, yi));
     $("#kCarb").textContent = sem ? "—" : fmt1(totMeanC(agg, yi));
-    $("#kStock").textContent = sem ? "—" : fmt1(totStock(agg, yi));
+    const st = totStockT(agg, yi);
+    const si = stockInfo(st);
+    $("#kStock").textContent = sem ? "—" : si.num;
+    $("#kStockUnit").textContent = (sem ? "Mt" : si.unit) + " (aprox.)";
     $("#kPix").textContent = sem ? "—" : fmt1(totPixels(agg, yi) / 1e6);
     const selN = selecionados().length;
     $("#kMun").textContent = fmt0(agg.presentes) + " / " + fmt0(selN);
@@ -454,7 +465,7 @@
       i,
       a: areaHa(agg, yi, i),
       c: meanC(agg, yi, i),
-      stock: stockMt(agg, yi, i),
+      stock: stockT(agg, yi, i),
     })).filter((p) => p.a > 0 && p.c != null && isFinite(p.c));
     if (!agg.presentes || !pts.length) {
       noData("scatterChart", "Sem área/carbono válidos no ano selecionado.");
@@ -479,7 +490,7 @@
             "<b>" + esc(p.name) + "</b><br>" +
             "Área: <b>" + fmt0(p.value[0]) + " ha</b><br>" +
             "COS médio: <b>" + fmt1(p.value[1]) + " t/ha</b><br>" +
-            "Estoque: <b>" + fmt1(p.data.stock) + " Mt</b>",
+            "Estoque: <b>" + stockText(p.data.stock) + "</b>",
         }),
         grid: { left: 66, right: 30, top: 46, bottom: 54 },
         xAxis: Object.assign(
@@ -686,7 +697,7 @@
         i,
         area: areaHa(agg, yi, i),
         c: meanC(agg, yi, i),
-        stock: stockMt(agg, yi, i),
+        stock: stockT(agg, yi, i),
         g,
         l,
         net: g - l,
@@ -703,7 +714,7 @@
     const head =
       "<thead><tr>" +
       '<th>Classe</th><th class="num">Área (ha)</th><th class="num">% área</th>' +
-      '<th class="num">COS médio (t/ha)</th><th class="num">Estoque (Mt)</th>' +
+      '<th class="num">COS médio (t/ha)</th><th class="num">Estoque (Mt/Gt)</th>' +
       '<th class="num">Ganho (ha)</th><th class="num">Perda (ha)</th><th class="num">Líquido (ha)</th>' +
       "</tr></thead>";
     const body = rows
@@ -716,7 +727,7 @@
           '<td class="num">' + fmt0(r.area) + "</td>" +
           '<td class="num">' + fmt1((100 * r.area) / total) + "%</td>" +
           '<td class="num">' + (r.c == null ? "—" : fmt1(r.c)) + "</td>" +
-          '<td class="num">' + (r.stock == null ? "—" : fmt1(r.stock)) + "</td>" +
+          '<td class="num">' + (r.stock == null ? "—" : stockText(r.stock)) + "</td>" +
           '<td class="num">' + fmt0(r.g) + "</td>" +
           '<td class="num">' + fmt0(r.l) + "</td>" +
           '<td class="num">' + (r.net >= 0 ? "+" : "") + fmt0(r.net) + "</td>" +
@@ -769,11 +780,13 @@
   };
 
   function metricLabel(m) {
-    return m === "area" ? "Área (ha)" : m === "estoque" ? "Estoque de COS total (Mt)" : "Estoque de COS médio (t/ha)";
+    return m === "area" ? "Área" : m === "estoque" ? "Estoque de COS total" : "Estoque de COS médio";
   }
   function fmtMetric(v) {
     if (v == null || !isFinite(v)) return "—";
-    return S.mapMetric === "area" ? fmt0(v) : fmt1(v);
+    if (S.mapMetric === "area") return fmt0(v) + " ha";
+    if (S.mapMetric === "estoque") return stockText(v);
+    return fmt1(v) + " t/ha";
   }
   function metricRaw(v) {
     const d = D.municipios[v];
@@ -790,7 +803,7 @@
     if (S.mapMetric === "estoque") {
       let t = 0;
       for (let u = 0; u < NU; u++) t += s[u];
-      return (t * f) / 1e6;
+      return t * f;
     }
     let sum = 0, cnt = 0;
     for (let u = 0; u < NU; u++) {
