@@ -145,9 +145,11 @@
   /* ------------------------------ agregação ------------------------------ */
   function agregar(vs, key) {
     if (CACHE.has(key)) return CACHE.get(key);
-    const A = Array.from({ length: NY }, () => new Float64Array(NU));
-    const SM = Array.from({ length: NY }, () => new Float64Array(NU));
-    const NN = Array.from({ length: NY }, () => new Float64Array(NU));
+    const A = Array.from({ length: NY }, () => new Float64Array(NU)); // área (ha)
+    const P = Array.from({ length: NY }, () => new Float64Array(NU)); // pixels
+    const SM = Array.from({ length: NY }, () => new Float64Array(NU)); // soma carbono
+    const NN = Array.from({ length: NY }, () => new Float64Array(NU)); // pixels c/ carbono
+    const SH = Array.from({ length: NY }, () => new Float64Array(NU)); // estoque (t)
     const T = {};
     INTERVAL_KEYS.forEach((k) => (T[k] = new Float64Array(NU * NU)));
     let presentes = 0;
@@ -155,39 +157,44 @@
       const m = D.municipios[v];
       if (!m) continue;
       presentes++;
+      const info = MUN_BY_V.get(v);
+      // f = hectares por pixel do município (área oficial IBGE / nº de pixels)
+      const f = info && info.f ? info.f : PIX_HA;
       for (let y = 0; y < NY; y++) {
         const a = m.a[y], s = m.s[y], n = m.n[y];
-        const AY = A[y], SY = SM[y], NYY = NN[y];
+        const AY = A[y], PY = P[y], SY = SM[y], NYY = NN[y], SHY = SH[y];
         for (let u = 0; u < NU; u++) {
-          AY[u] += a[u];
+          AY[u] += a[u] * f;
+          PY[u] += a[u];
           SY[u] += s[u];
           NYY[u] += n[u];
+          SHY[u] += s[u] * f;
         }
       }
       if (m.t) {
         for (const ik of Object.keys(m.t)) {
           const arr = T[ik];
           if (!arr) continue;
-          for (const tr of m.t[ik]) arr[tr[0] * NU + tr[1]] += tr[2];
+          for (const tr of m.t[ik]) arr[tr[0] * NU + tr[1]] += tr[2] * f; // ha
         }
       }
     }
-    const out = { A, SM, NN, T, presentes };
+    const out = { A, P, SM, NN, SH, T, presentes };
     CACHE.set(key, out);
     return out;
   }
 
-  const areaHa = (agg, y, i) => agg.A[y][i] * PIX_HA;
+  const areaHa = (agg, y, i) => agg.A[y][i];
   const meanC = (agg, y, i) => (agg.NN[y][i] > 0 ? agg.SM[y][i] / agg.NN[y][i] : null);
-  const stockMt = (agg, y, i) => (agg.SM[y][i] * PIX_HA) / 1e6;
+  const stockMt = (agg, y, i) => agg.SH[y][i] / 1e6;
   function totAreaHa(agg, y) {
     let s = 0;
     for (let i = 0; i < NU; i++) s += agg.A[y][i];
-    return s * PIX_HA;
+    return s;
   }
   function totPixels(agg, y) {
     let s = 0;
-    for (let i = 0; i < NU; i++) s += agg.A[y][i];
+    for (let i = 0; i < NU; i++) s += agg.P[y][i];
     return s;
   }
   function totMeanC(agg, y) {
@@ -200,8 +207,8 @@
   }
   function totStock(agg, y) {
     let s = 0;
-    for (let i = 0; i < NU; i++) s += agg.SM[y][i];
-    return (s * PIX_HA) / 1e6;
+    for (let i = 0; i < NU; i++) s += agg.SH[y][i];
+    return s / 1e6;
   }
 
   function top10(agg) {
@@ -521,7 +528,7 @@
     const ch = prep("sankeyChart");
     const [a, b] = S.intervalo.split("-");
     const labels = top.map((x) => USOS[x.f].nome + " → " + USOS[x.t].nome);
-    const vals = top.map((x) => +((x.n * PIX_HA)).toFixed(3));
+    const vals = top.map((x) => +x.n.toFixed(1));
     $("#sankeySub").textContent =
       "20 maiores fluxos de pixels entre classes no intervalo " + a + " → " + b +
       " (origem → destino; área em ha).";
@@ -534,8 +541,7 @@
             const x = top[ps[0].dataIndex];
             return (
               "<b>" + esc(USOS[x.f].nome) + " → " + esc(USOS[x.t].nome) + "</b><br>" +
-              "Área convertida: <b>" + fmt0(vals[ps[0].dataIndex]) + " ha</b><br>" +
-              "Pixels: <b>" + fmt0(x.n) + "</b>"
+              "Área convertida: <b>" + fmt0(vals[ps[0].dataIndex]) + " ha</b>"
             );
           },
         }),
@@ -614,9 +620,9 @@
             const r = rows[ps[0].dataIndex];
             return (
               "<b>" + esc(USOS[i].nome) + "</b><br>" +
-              "Ganho bruto: <b>" + fmt0((r.g * PIX_HA)) + " ha</b><br>" +
-              "Perda bruta: <b>" + fmt0((r.l * PIX_HA)) + " ha</b><br>" +
-              "Líquido: <b>" + (r.net >= 0 ? "+" : "") + fmt0((r.net * PIX_HA)) + " ha</b>"
+              "Ganho bruto: <b>" + fmt0(r.g) + " ha</b><br>" +
+              "Perda bruta: <b>" + fmt0(r.l) + " ha</b><br>" +
+              "Líquido: <b>" + (r.net >= 0 ? "+" : "") + fmt0(r.net) + " ha</b>"
             );
           },
         }),
@@ -648,14 +654,14 @@
             type: "bar",
             stack: "fluxo",
             itemStyle: { color: "#238b45" },
-            data: rows.map((r) => +((r.g * PIX_HA)).toFixed(2)),
+            data: rows.map((r) => +r.g.toFixed(2)),
           },
           {
             name: "Perda bruta",
             type: "bar",
             stack: "fluxo",
             itemStyle: { color: "#d03535" },
-            data: rows.map((r) => -+((r.l * PIX_HA)).toFixed(2)),
+            data: rows.map((r) => -+r.l.toFixed(2)),
           },
         ],
       }),
@@ -710,9 +716,9 @@
           '<td class="num">' + fmt1((100 * r.area) / total) + "%</td>" +
           '<td class="num">' + (r.c == null ? "—" : fmt1(r.c)) + "</td>" +
           '<td class="num">' + (r.stock == null ? "—" : fmt1(r.stock)) + "</td>" +
-          '<td class="num">' + fmt0((r.g * PIX_HA)) + "</td>" +
-          '<td class="num">' + fmt0((r.l * PIX_HA)) + "</td>" +
-          '<td class="num">' + (r.net >= 0 ? "+" : "") + fmt0((r.net * PIX_HA)) + "</td>" +
+          '<td class="num">' + fmt0(r.g) + "</td>" +
+          '<td class="num">' + fmt0(r.l) + "</td>" +
+          '<td class="num">' + (r.net >= 0 ? "+" : "") + fmt0(r.net) + "</td>" +
           "</tr>"
         );
       })
@@ -721,7 +727,7 @@
     const [a, b] = S.intervalo.split("-");
     $("#tableNote").textContent =
       "Área e estoque no ano " + S.ano + "; ganho/perda no intervalo " + a + "–" + b +
-      ". Clique numa linha para marcar/desmarcar a classe. Pixel estimado em ~" + fmt0(PIX_M2) + " m²; estoque aproximado.";
+      ". Clique numa linha para marcar/desmarcar a classe. Área calibrada pela área oficial do IBGE de cada município; estoque aproximado.";
   }
 
   function renderVisualCharts() {
@@ -746,18 +752,22 @@
     if (v == null || !isFinite(v)) return "—";
     return S.mapMetric === "area" ? fmt0(v) : fmt1(v);
   }
-  function metricRaw(d) {
+  function metricRaw(v) {
+    const d = D.municipios[v];
+    if (!d) return null;
+    const info = MUN_BY_V.get(v);
+    const f = info && info.f ? info.f : PIX_HA;
     const yi = ANOS.indexOf(S.ano);
     const a = d.a[yi], s = d.s[yi], n = d.n[yi];
     if (S.mapMetric === "area") {
       let t = 0;
       for (let u = 0; u < NU; u++) t += a[u];
-      return (t * PIX_HA);
+      return t * f;
     }
     if (S.mapMetric === "estoque") {
       let t = 0;
       for (let u = 0; u < NU; u++) t += s[u];
-      return (t * PIX_HA) / 1e6;
+      return (t * f) / 1e6;
     }
     let sum = 0, cnt = 0;
     for (let u = 0; u < NU; u++) {
@@ -791,8 +801,8 @@
     for (const m of MUNS) {
       const d = D.municipios[m.v];
       if (!d) continue;
-      const v = metricRaw(d);
-      if (v != null && isFinite(v)) vals.push(v);
+      const val = metricRaw(m.v);
+      if (val != null && isFinite(val)) vals.push(val);
     }
     vals.sort((a, b) => a - b);
     const lo = vals.length ? vals[Math.floor(vals.length * 0.05)] : 0;
@@ -808,7 +818,7 @@
     const inSel = selSet.has(v);
     const destaque = S.nivel !== "estado" && inSel;
     if (!d) return { color: "#b9c0c6", weight: 0.4, fillColor: "#eef1f3", fillOpacity: 0.35 };
-    const raw = metricRaw(d);
+    const raw = metricRaw(v);
     const fill = raw == null ? "#e9edf0" : rampColor((raw - mapScale.lo) / (mapScale.hi - mapScale.lo));
     return {
       color: destaque ? "#111111" : "#ffffff",
@@ -824,7 +834,7 @@
     const nome = m ? m.nome : feature.properties.nome;
     let html = "<b>" + esc(nome) + "</b>";
     if (!d) return html + "<br><span>sem dados agregados</span>";
-    const raw = metricRaw(d);
+    const raw = metricRaw(v);
     html += "<br>" + metricLabel(S.mapMetric) + ": <b>" + fmtMetric(raw) + "</b>";
     return html;
   }

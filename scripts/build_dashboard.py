@@ -91,6 +91,14 @@ def load_regional(path):
     return nomes, valores
 
 
+def load_counts(path):
+    counts = {}
+    with open(path, encoding="utf-8-sig") as f:
+        for r in csv.DictReader(f, delimiter=";"):
+            counts[int(r["valor_pixel"])] = int(r.get("n_pixels", 0) or 0)
+    return counts
+
+
 def build_meta():
     # uso (33 classes) + "Sem dado"
     usos = [{"cod": 0, "nome": "Sem dado", "nome_en": "No data", "cor": "#b3b9bf"}]
@@ -106,21 +114,36 @@ def build_meta():
     int_nomes, int_val = load_regional(LEG_INT)
     ime_nomes, ime_val = load_regional(LEG_IME)
     mun_nomes, mun_val = load_regional(LEG_MUN)
+    mun_counts = load_counts(LEG_MUN)
 
     import geopandas as gpd
     gdf = gpd.read_file(SHP)
+    area_ha_nome = {
+        str(nome).strip(): float(area) * 100.0
+        for nome, area in zip(gdf["NM_MUN"], gdf["AREA_KM2"])
+    }
     municipios = []
     for _, row in gdf.iterrows():
         nome = str(row["NM_MUN"]).strip()
         if nome not in mun_val:
             raise RuntimeError(f"municipio sem valor no raster: {nome}")
+        v = mun_val[nome]
+        px = mun_counts.get(v, 0)
+        area_ha = area_ha_nome.get(nome, 0.0)
+        # area oficial do municipio (shapefile) por pixel do raster
+        f = (area_ha / px) if px else PIXEL_AREA_M2 / 10000.0
         municipios.append({
-            "v": mun_val[nome],
+            "v": v,
             "nome": nome,
             "ime": ime_val[str(row["NM_RGI"]).strip()],
             "int": int_val[str(row["NM_RGINT"]).strip()],
+            "f": round(f, 10),
         })
     municipios.sort(key=lambda m: m["v"])
+
+    total_px = sum(mun_counts.values())
+    total_area_ha = sum(area_ha_nome.values())
+    pixel_area_m2 = (total_area_ha * 10000.0 / total_px) if total_px else PIXEL_AREA_M2
 
     meta = {
         "anos": ANOS,
@@ -129,7 +152,8 @@ def build_meta():
         "municipios": municipios,
         "imediatas": [{"v": v, "nome": ime_nomes[v]} for v in sorted(ime_nomes)],
         "intermediarias": [{"v": v, "nome": int_nomes[v]} for v in sorted(int_nomes)],
-        "pixel_area_m2": round(PIXEL_AREA_M2, 2),
+        "pixel_area_m2": round(pixel_area_m2, 4),
+        "area_oficial_ha": round(total_area_ha, 2),
         "fonte": "CSVs brutos (IBGE 2025 + MapBiomas C11 + Solo C4)",
     }
 
