@@ -89,7 +89,7 @@
     </section>
 
     <section class="kpis k6">
-      <div class="kpi"><div class="l">Área total</div><div class="v" id="kArea">—</div><div class="s">km² no ano</div></div>
+      <div class="kpi"><div class="l">Área total</div><div class="v" id="kArea">—</div><div class="s">ha no ano</div></div>
       <div class="kpi"><div class="l">Carbono médio</div><div class="v" id="kCarb">—</div><div class="s">t/ha (0–30 cm)</div></div>
       <div class="kpi"><div class="l">Estoque total</div><div class="v" id="kStock">—</div><div class="s">Mt (aprox.)</div></div>
       <div class="kpi"><div class="l">Pixels</div><div class="v" id="kPix">—</div><div class="s">milhões no ano</div></div>
@@ -100,7 +100,7 @@
     <div class="grid">
       <section class="card span2" id="composicao">
         <div class="card-head">
-          <div><h2>Composição do uso da terra</h2><p>Área (km²) das classes marcadas, 1985–2025.</p></div>
+          <div><h2>Composição do uso da terra</h2><p>Área (ha) das classes marcadas, 1985–2025.</p></div>
         </div>
         <div class="chart medium" id="compChart"></div>
       </section>
@@ -114,7 +114,7 @@
 
       <section class="card">
         <div class="card-head">
-          <div><h2>Área × carbono no ano</h2><p>Cada ponto é uma classe; eixo X em km² (escala log).</p></div>
+          <div><h2>Área × carbono no ano</h2><p>Cada ponto é uma classe; eixo X em ha (escala log).</p></div>
         </div>
         <div class="chart medium" id="scatterChart"></div>
       </section>
@@ -133,9 +133,9 @@
         <div class="chart sankey" id="sankeyChart"></div>
       </section>
 
-      <section class="card">
+      <section class="card span2">
         <div class="card-head">
-          <div><h2>Ganho e perda por classe</h2><p>Fluxos brutos no intervalo (km²); perda aparece negativa.</p></div>
+          <div><h2>Ganho e perda por classe</h2><p>Fluxos brutos no intervalo (ha); perda aparece negativa.</p></div>
         </div>
         <div class="chart medium" id="netChart"></div>
       </section>
@@ -145,7 +145,7 @@
           <div><h2>Mapa municipal</h2><p id="mapSub">Cor pelo indicador no ano selecionado. Clique num município para abrir o recorte municipal.</p></div>
           <select id="mapMetric">
             <option value="carbono">Carbono médio (t/ha)</option>
-            <option value="area">Área (km²)</option>
+            <option value="area">Área (ha)</option>
             <option value="estoque">Estoque (Mt)</option>
           </select>
         </div>

@@ -115,7 +115,7 @@
       splitLine: { lineStyle: { color: c.grid } },
     };
   }
-  const areaShort = (v) => (v >= 1000 ? fmt0(v) + " km²" : fmt1(v) + " km²");
+  const areaShort = (v) => (v >= 1000 ? fmt0(v) + " ha" : fmt1(v) + " ha");
 
   /* ------------------------------ seleção ------------------------------ */
   function selecionados() {
@@ -177,13 +177,13 @@
     return out;
   }
 
-  const areaKm2 = (agg, y, i) => (agg.A[y][i] * PIX_M2) / 1e6;
+  const areaHa = (agg, y, i) => agg.A[y][i] * PIX_HA;
   const meanC = (agg, y, i) => (agg.NN[y][i] > 0 ? agg.SM[y][i] / agg.NN[y][i] : null);
   const stockMt = (agg, y, i) => (agg.SM[y][i] * PIX_HA) / 1e6;
-  function totArea(agg, y) {
+  function totAreaHa(agg, y) {
     let s = 0;
     for (let i = 0; i < NU; i++) s += agg.A[y][i];
-    return (s * PIX_M2) / 1e6;
+    return s * PIX_HA;
   }
   function totPixels(agg, y) {
     let s = 0;
@@ -246,7 +246,7 @@
   function updateKPIs(agg) {
     const yi = ANOS.indexOf(S.ano);
     const sem = agg.presentes === 0;
-    $("#kArea").textContent = sem ? "—" : fmt0(totArea(agg, yi));
+    $("#kArea").textContent = sem ? "—" : fmt0(totAreaHa(agg, yi));
     $("#kCarb").textContent = sem ? "—" : fmt1(totMeanC(agg, yi));
     $("#kStock").textContent = sem ? "—" : fmt1(totStock(agg, yi));
     $("#kPix").textContent = sem ? "—" : fmt1(totPixels(agg, yi) / 1e6);
@@ -281,7 +281,7 @@
     const yi = ANOS.indexOf(S.ano);
     $$("#usoChecks .val").forEach((el) => {
       const i = +el.dataset.val;
-      const a = agg.presentes ? areaKm2(agg, yi, i) : 0;
+      const a = agg.presentes ? areaHa(agg, yi, i) : 0;
       el.textContent = a > 0 ? areaShort(a) : "";
     });
   }
@@ -306,13 +306,13 @@
       areaStyle: { opacity: 0.84 },
       emphasis: { focus: "series" },
       itemStyle: { color: USOS[i].cor },
-      data: ANOS.map((_, y) => +areaKm2(agg, y, i).toFixed(2)),
+      data: ANOS.map((_, y) => +areaHa(agg, y, i).toFixed(2)),
     }));
     ch.setOption(
       Object.assign(baseColors(), {
         tooltip: Object.assign(baseColors().tooltip, {
           trigger: "axis",
-          valueFormatter: (v) => fmt1(v) + " km²",
+          valueFormatter: (v) => fmt0(v) + " ha",
         }),
         legend: {
           type: "scroll",
@@ -320,10 +320,10 @@
           textStyle: { color: c.text2, fontSize: 11 },
           pageTextStyle: { color: c.text2 },
         },
-        grid: { left: 64, right: 24, top: 18, bottom: 58 },
+        grid: { left: 88, right: 24, top: 30, bottom: 58 },
         xAxis: Object.assign({ type: "category", data: ANOS, boundaryGap: false }, axis(c)),
         yAxis: Object.assign(
-          { type: "value", name: "km²", nameTextStyle: { color: c.text2 }, nameGap: 12 },
+          { type: "value", name: "ha", nameTextStyle: { color: c.text2 }, nameGap: 12 },
           axis(c)
         ),
         series,
@@ -444,7 +444,7 @@
     const yi = ANOS.indexOf(S.ano);
     const pts = USOS.map((u, i) => ({
       i,
-      a: areaKm2(agg, yi, i),
+      a: areaHa(agg, yi, i),
       c: meanC(agg, yi, i),
       stock: stockMt(agg, yi, i),
     })).filter((p) => p.a > 0 && p.c != null && isFinite(p.c));
@@ -469,13 +469,13 @@
         tooltip: Object.assign(baseColors().tooltip, {
           formatter: (p) =>
             "<b>" + esc(p.name) + "</b><br>" +
-            "Área: <b>" + fmt1(p.value[0]) + " km²</b><br>" +
+            "Área: <b>" + fmt0(p.value[0]) + " ha</b><br>" +
             "Carbono médio: <b>" + fmt1(p.value[1]) + " t/ha</b><br>" +
             "Estoque: <b>" + fmt1(p.data.stock) + " Mt</b>",
         }),
         grid: { left: 62, right: 30, top: 20, bottom: 54 },
         xAxis: Object.assign(
-          { type: "log", name: "km² (log)", nameTextStyle: { color: c.text2 } },
+          { type: "log", name: "ha (log)", nameTextStyle: { color: c.text2 } },
           axis(c)
         ),
         yAxis: Object.assign(
@@ -521,10 +521,10 @@
     const ch = prep("sankeyChart");
     const [a, b] = S.intervalo.split("-");
     const labels = top.map((x) => USOS[x.f].nome + " → " + USOS[x.t].nome);
-    const vals = top.map((x) => +((x.n * PIX_M2) / 1e6).toFixed(3));
+    const vals = top.map((x) => +((x.n * PIX_HA)).toFixed(3));
     $("#sankeySub").textContent =
       "20 maiores fluxos de pixels entre classes no intervalo " + a + " → " + b +
-      " (origem → destino; área em km²).";
+      " (origem → destino; área em ha).";
     ch.setOption(
       Object.assign(baseColors(), {
         tooltip: Object.assign(baseColors().tooltip, {
@@ -534,16 +534,24 @@
             const x = top[ps[0].dataIndex];
             return (
               "<b>" + esc(USOS[x.f].nome) + " → " + esc(USOS[x.t].nome) + "</b><br>" +
-              "Área convertida: <b>" + fmt2(vals[ps[0].dataIndex]) + " km²</b><br>" +
+              "Área convertida: <b>" + fmt0(vals[ps[0].dataIndex]) + " ha</b><br>" +
               "Pixels: <b>" + fmt0(x.n) + "</b>"
             );
           },
         }),
-        grid: { left: 290, right: 96, top: 16, bottom: 36 },
-        xAxis: Object.assign(
-          { type: "value", name: "km²", nameTextStyle: { color: c.text2 } },
-          axis(c)
-        ),
+        grid: { left: 290, right: 130, top: 16, bottom: 36 },
+        xAxis: Object.assign({}, axis(c), {
+          type: "value",
+          name: "ha",
+          nameTextStyle: { color: c.text2 },
+          splitNumber: 4,
+          axisLabel: {
+            color: c.text2,
+            formatter: (v) =>
+              v >= 1e6 ? (v / 1e6).toFixed(1) + " mi" :
+              v >= 1e3 ? (v / 1e3).toFixed(0) + " mil" : v,
+          },
+        }),
         yAxis: Object.assign(
           {},
           axis(c),
@@ -567,7 +575,7 @@
               position: "right",
               color: c.text2,
               fontSize: 10,
-              formatter: (p) => fmt1(p.value) + " km²",
+              formatter: (p) => fmt0(p.value) + " ha",
             },
           },
         ],
@@ -606,14 +614,14 @@
             const r = rows[ps[0].dataIndex];
             return (
               "<b>" + esc(USOS[i].nome) + "</b><br>" +
-              "Ganho bruto: <b>" + fmt0((r.g * PIX_M2) / 1e6) + " km²</b><br>" +
-              "Perda bruta: <b>" + fmt0((r.l * PIX_M2) / 1e6) + " km²</b><br>" +
-              "Líquido: <b>" + (r.net >= 0 ? "+" : "") + fmt0((r.net * PIX_M2) / 1e6) + " km²</b>"
+              "Ganho bruto: <b>" + fmt0((r.g * PIX_HA)) + " ha</b><br>" +
+              "Perda bruta: <b>" + fmt0((r.l * PIX_HA)) + " ha</b><br>" +
+              "Líquido: <b>" + (r.net >= 0 ? "+" : "") + fmt0((r.net * PIX_HA)) + " ha</b>"
             );
           },
         }),
         legend: { bottom: 0, textStyle: { color: c.text2 }, pageTextStyle: { color: c.text2 } },
-        grid: { left: 62, right: 24, top: 18, bottom: 96 },
+        grid: { left: 84, right: 24, top: 28, bottom: 96 },
         xAxis: Object.assign(
           {},
           axis(c),
@@ -623,24 +631,31 @@
             axisLabel: { color: c.text2, fontSize: 9, rotate: 38, interval: 0, width: 110, overflow: "truncate" },
           }
         ),
-        yAxis: Object.assign(
-          { type: "value", name: "km²", nameTextStyle: { color: c.text2 } },
-          axis(c)
-        ),
+        yAxis: Object.assign({}, axis(c), {
+          type: "value",
+          name: "ha",
+          nameTextStyle: { color: c.text2 },
+          axisLabel: {
+            color: c.text2,
+            formatter: (v) =>
+              Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(1) + " mi" :
+              Math.abs(v) >= 1e3 ? (v / 1e3).toFixed(0) + " mil" : v,
+          },
+        }),
         series: [
           {
             name: "Ganho bruto",
             type: "bar",
             stack: "fluxo",
             itemStyle: { color: "#238b45" },
-            data: rows.map((r) => +((r.g * PIX_M2) / 1e6).toFixed(2)),
+            data: rows.map((r) => +((r.g * PIX_HA)).toFixed(2)),
           },
           {
             name: "Perda bruta",
             type: "bar",
             stack: "fluxo",
             itemStyle: { color: "#d03535" },
-            data: rows.map((r) => -+((r.l * PIX_M2) / 1e6).toFixed(2)),
+            data: rows.map((r) => -+((r.l * PIX_HA)).toFixed(2)),
           },
         ],
       }),
@@ -651,7 +666,7 @@
   function renderTable(agg) {
     const yi = ANOS.indexOf(S.ano);
     const arr = agg.T[S.intervalo];
-    const total = totArea(agg, yi) || 1;
+    const total = totAreaHa(agg, yi) || 1;
     const rows = USOS.map((u, i) => {
       let g = 0, l = 0;
       if (arr) {
@@ -662,7 +677,7 @@
       }
       return {
         i,
-        area: areaKm2(agg, yi, i),
+        area: areaHa(agg, yi, i),
         c: meanC(agg, yi, i),
         stock: stockMt(agg, yi, i),
         g,
@@ -680,9 +695,9 @@
     }
     const head =
       "<thead><tr>" +
-      '<th>Classe</th><th class="num">Área (km²)</th><th class="num">% área</th>' +
+      '<th>Classe</th><th class="num">Área (ha)</th><th class="num">% área</th>' +
       '<th class="num">C médio (t/ha)</th><th class="num">Estoque (Mt)</th>' +
-      '<th class="num">Ganho (km²)</th><th class="num">Perda (km²)</th><th class="num">Líquido (km²)</th>' +
+      '<th class="num">Ganho (ha)</th><th class="num">Perda (ha)</th><th class="num">Líquido (ha)</th>' +
       "</tr></thead>";
     const body = rows
       .map((r) => {
@@ -695,9 +710,9 @@
           '<td class="num">' + fmt1((100 * r.area) / total) + "%</td>" +
           '<td class="num">' + (r.c == null ? "—" : fmt1(r.c)) + "</td>" +
           '<td class="num">' + (r.stock == null ? "—" : fmt1(r.stock)) + "</td>" +
-          '<td class="num">' + fmt0((r.g * PIX_M2) / 1e6) + "</td>" +
-          '<td class="num">' + fmt0((r.l * PIX_M2) / 1e6) + "</td>" +
-          '<td class="num">' + (r.net >= 0 ? "+" : "") + fmt0((r.net * PIX_M2) / 1e6) + "</td>" +
+          '<td class="num">' + fmt0((r.g * PIX_HA)) + "</td>" +
+          '<td class="num">' + fmt0((r.l * PIX_HA)) + "</td>" +
+          '<td class="num">' + (r.net >= 0 ? "+" : "") + fmt0((r.net * PIX_HA)) + "</td>" +
           "</tr>"
         );
       })
@@ -725,7 +740,7 @@
   let mapScaleKey = "";
 
   function metricLabel(m) {
-    return m === "area" ? "Área (km²)" : m === "estoque" ? "Estoque (Mt)" : "Carbono médio (t/ha)";
+    return m === "area" ? "Área (ha)" : m === "estoque" ? "Estoque (Mt)" : "Carbono médio (t/ha)";
   }
   function fmtMetric(v) {
     if (v == null || !isFinite(v)) return "—";
@@ -737,7 +752,7 @@
     if (S.mapMetric === "area") {
       let t = 0;
       for (let u = 0; u < NU; u++) t += a[u];
-      return (t * PIX_M2) / 1e6;
+      return (t * PIX_HA);
     }
     if (S.mapMetric === "estoque") {
       let t = 0;
