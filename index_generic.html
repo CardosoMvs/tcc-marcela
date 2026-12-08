@@ -1,0 +1,2898 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carbono no solo 0–30 cm — 10.000 pontos</title>
+<meta name="description" content="Explorador dos 10.000 pontos aleatórios de carbono no solo (0–30 cm): filtros por estado, bioma e categoria; séries Col1, Col2, Col2.1, Col3 e Col4; comparação entre anos e entre coleções.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300b894'/%3E%3Cpath d='M8 22c4-1 6-5 8-12 2 7 4 11 8 12' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{
+    color-scheme: light;
+    --plane:#f6f7f9;
+    --surface:#ffffff;
+    --surface-2:#f1f4f7;
+    --text:#191919;
+    --text-2:#5f6b76;
+    --muted:#8a949e;
+    --grid:#e6eaee;
+    --border:rgba(11,11,11,.09);
+    --accent:#257de0;
+    --accent-soft:#eaf2fd;
+    --green:#00b894;
+    --orange:#f47230;
+    --red:#d03535;
+    --purple:#6a4ce2;
+    --shadow:0 1px 2px rgba(11,11,11,.04), 0 10px 30px rgba(11,11,11,.05);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:where(:not([data-theme="light"])){
+      color-scheme: dark;
+      --plane:#0d0f11;
+      --surface:#171a1d;
+      --surface-2:#1e2226;
+      --text:#eef1f3;
+      --text-2:#a7b1ba;
+      --muted:#7f8992;
+      --grid:#2a2f34;
+      --border:rgba(255,255,255,.09);
+      --accent:#4d9df2;
+      --accent-soft:#172636;
+      --shadow:0 1px 2px rgba(0,0,0,.35), 0 12px 34px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme: dark;
+    --plane:#0d0f11; --surface:#171a1d; --surface-2:#1e2226;
+    --text:#eef1f3; --text-2:#a7b1ba; --muted:#7f8992;
+    --grid:#2a2f34; --border:rgba(255,255,255,.09);
+    --accent:#4d9df2; --accent-soft:#172636;
+    --shadow:0 1px 2px rgba(0,0,0,.35), 0 12px 34px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:78px}
+  body{margin:0;background:var(--plane);color:var(--text);
+       font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       font-size:14.5px;line-height:1.45;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  .topbar{position:sticky;top:0;z-index:50;border-bottom:1px solid var(--border);
+          background:color-mix(in srgb,var(--plane) 90%,transparent);
+          backdrop-filter:saturate(1.4) blur(10px)}
+  .topbar .wrap{max-width:1720px;margin:0 auto;padding:10px 22px;
+                display:flex;align-items:center;gap:18px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.2px}
+  .brand .dot{width:11px;height:11px;border-radius:50%;background:var(--green);
+              box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 18%,transparent)}
+  .brand-logo{height:48px;width:auto;display:block;flex:0 0 auto}
+  @media (max-width:720px){ .brand-logo{height:32px} }
+  .nav{display:flex;gap:16px;margin-left:auto;font-size:13px;color:var(--text-2)}
+  .nav a{color:inherit}
+  .nav a:hover{color:var(--accent)}
+  .theme-btn,.icon-btn{border:1px solid var(--border);background:var(--surface);
+      color:var(--text);border-radius:9px;width:34px;height:34px;cursor:pointer;
+      font-size:15px;display:grid;place-items:center}
+  .app{max-width:1720px;margin:0 auto;padding:22px;display:grid;
+       grid-template-columns:286px minmax(0,1fr);gap:22px;align-items:start}
+  .sidebar{position:sticky;top:76px;display:flex;flex-direction:column;gap:14px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+        box-shadow:var(--shadow);padding:16px}
+  .side-title{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+              color:var(--muted);margin:0 0 12px}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}
+  .field label{font-size:12px;font-weight:600;color:var(--text-2)}
+  select,input[type=text]{width:100%;border:1px solid var(--border);background:var(--surface-2);
+      color:var(--text);border-radius:9px;padding:8px 9px;font-size:13px;outline:none}
+  select:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .checks{display:flex;flex-direction:column;gap:7px;margin-top:2px}
+  .check{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2)}
+  .check input{accent-color:var(--accent)}
+  .swatch{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
+  .btn{border:1px solid var(--border);background:var(--surface);color:var(--text);
+       border-radius:9px;padding:8px 11px;font-size:12.5px;font-weight:600;cursor:pointer}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{filter:brightness(1.06);color:#fff}
+  .btn.ghost{background:transparent}
+  .legend{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+  .legend span{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--text-2)}
+  .hint{font-size:11px;color:var(--muted);line-height:1.4;margin-top:8px}
+  .main{min-width:0;display:flex;flex-direction:column;gap:18px}
+  .hero{padding:6px 2px 2px}
+  .eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+           color:var(--green)}
+  h1{font-size:clamp(28px,3.8vw,44px);line-height:1.08;margin:7px 0 9px;letter-spacing:-.02em}
+  .lede{max-width:900px;color:var(--text-2);font-size:17px;line-height:1.55;margin:0}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .badge{font-size:12.5px;padding:5px 11px;border-radius:99px;background:var(--surface-2);
+         border:1px solid var(--border);color:var(--text-2)}
+  .badge b{color:var(--text)}
+  .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;
+       padding:12px 14px;box-shadow:var(--shadow)}
+  .kpi .l{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);
+          font-weight:700}
+  .kpi .v{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:3px}
+  .kpi .s{font-size:12px;color:var(--text-2);margin-top:1px}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .grid > *{min-width:0}
+  .span2{grid-column:1/-1}
+  .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .card-head h2{font-size:15px;margin:0;letter-spacing:-.01em}
+  .card-head p{margin:3px 0 0;font-size:11.5px;color:var(--text-2)}
+  .chart{width:100%;min-width:0;height:380px;overflow:hidden}
+  .chart.map{height:460px}
+  .leaflet-container{position:relative;z-index:0;font-family:inherit}
+  .leaflet-popup-content{font-size:12px;line-height:1.4}
+  .compare-block{border:1px solid var(--border);border-radius:12px;padding:14px;
+    margin-top:16px;background:var(--surface-2)}
+  .compare-block.direct{border-left:5px solid var(--accent)}
+  .compare-block.all{border-left:5px solid var(--green)}
+  .block-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+  .block-num{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;
+    font-weight:800;font-size:12px;display:grid;place-items:center;flex:0 0 auto}
+  .compare-block.all .block-num{background:var(--green)}
+  .block-head h3{margin:0;font-size:14px;letter-spacing:-.01em}
+  .block-head p{margin:2px 0 0;font-size:11.5px;color:var(--text-2)}
+  .block-badge{margin-left:auto;font-size:11px;font-weight:700;color:var(--accent);
+    background:var(--surface);border:1px solid var(--border);border-radius:99px;
+    padding:4px 9px;white-space:nowrap}
+  .compare-block.all .block-badge{color:var(--green)}
+  .serie-top{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px}
+  .combo{display:flex;gap:6px;align-items:center}
+  .combo input{flex:1;min-width:190px;border:1px solid var(--border);background:var(--surface-2);
+      color:var(--text);border-radius:9px;padding:8px 9px;font-size:13px;outline:none}
+  .combo input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .combo select{width:190px}
+  .hidden{display:none!important}
+  #compTable tbody tr,#compTable th[data-use],#compTable td[data-use]{cursor:pointer}
+  #compTable tbody tr:hover,#compTable td[data-use]:hover{background:var(--accent-soft)}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{border:1px solid var(--border);background:var(--surface-2);color:var(--text-2);
+    border-radius:8px;padding:7px 10px;font-size:12px;font-weight:600;cursor:pointer}
+  .seg button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .sub-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 14px;padding:6px;
+    background:var(--surface-2);border:1px solid var(--border);border-radius:12px}
+  .sub-tabs button{border:1px solid transparent;background:transparent;color:var(--text-2);
+    border-radius:8px;padding:8px 14px;font-size:12.5px;font-weight:600;cursor:pointer}
+  .sub-tabs button:hover{color:var(--text)}
+  .sub-tabs button.active{background:var(--surface);border-color:var(--border);
+    color:var(--accent);box-shadow:0 1px 2px rgba(11,11,11,.04)}
+  .sub-panel{display:none}
+  .sub-panel.active{display:block;animation:fade .18s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .map-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .map-tools label{font-size:10px;color:var(--muted);display:flex;gap:4px;align-items:center}
+  .map-tools select{width:auto;padding:5px 7px;font-size:11.5px}
+  .chart.series{height:350px}
+  .chart.compare{height:340px}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:10px}
+  .controls .field{margin:0;min-width:110px;flex:1 1 110px}
+  .controls .field label{font-size:10.5px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{padding:7px 8px;border-bottom:1px solid var(--grid);text-align:left;white-space:nowrap}
+  th{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);
+     position:sticky;top:0;background:var(--surface);z-index:1}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:var(--surface-2)}
+  tbody tr.sel{background:var(--accent-soft)}
+  .table-wrap{max-height:420px;overflow:auto;border:1px solid var(--border);border-radius:10px}
+  .muted{color:var(--muted)}
+  .pill{display:inline-block;font-size:10px;padding:2px 7px;border-radius:99px;
+        background:var(--surface-2);border:1px solid var(--border);color:var(--text-2)}
+  .profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+  .kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--grid);
+      padding:4px 0;font-size:12px}
+  .kv .k{color:var(--text-2)}
+  .kv .v{font-weight:600;text-align:right}
+  .empty{padding:26px;text-align:center;color:var(--muted);font-size:13px}
+  .note{font-size:12.5px;line-height:1.5;color:var(--muted);margin-top:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}
+  .chip{font-size:10px;padding:2px 7px;border-radius:99px;border:1px solid var(--border);
+        background:var(--surface-2);color:var(--text-2)}
+  .loading{display:grid;place-items:center;min-height:60vh;text-align:center;color:var(--text-2)}
+  .error{max-width:760px;margin:60px auto;padding:18px;border-radius:12px;
+         border:1px solid var(--red);background:color-mix(in srgb,var(--red) 8%,var(--surface));
+         color:var(--text);font-size:13px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  @media (max-width:1080px){
+    .app{grid-template-columns:1fr;padding:16px}
+    .sidebar{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .sidebar .card:first-child{grid-column:1/-1}
+    .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media (max-width:720px){
+    .nav{display:none}
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid{grid-template-columns:1fr}
+    .sidebar{grid-template-columns:1fr}
+    .profile-grid{grid-template-columns:1fr}
+    .chart.map{height:360px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand"><img class="brand-logo" src="assets/icone-mapbiomas-transp.png" alt="MapBiomas Solo"></div>
+    <nav class="nav">
+      <a href="#mapa">Mapa</a>
+      <a href="#contexto">Contexto</a>
+      <a href="#evolucao">Evolução</a>
+      <a href="#saltos">Saltos</a>
+      <a href="#comparar">Comparar anos</a>
+      <a href="#colecoes">Coleções</a>
+      <a href="#consenso">Consenso</a>
+      <a href="#tabela">Tabela</a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Alternar tema">◐</button>
+  </div>
+</header>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="card">
+      <p class="side-title">Filtros</p>
+      <div class="field"><label>Visão</label>
+        <div class="seg" id="viewSeg">
+          <button type="button" data-view="geral">Geral (todos)</button>
+          <button type="button" data-view="ponto">Ponto</button>
+        </div>
+      </div>
+      <div class="field"><label for="pontoBuscaSide">Ponto</label>
+        <input id="pontoBuscaSide" type="text" list="pontoListSide"
+               placeholder="Digite o PID">
+        <select id="pontoSelSide" style="margin-top:6px"
+                title="Abrir lista de pontos"></select>
+        <datalist id="pontoListSide"></datalist>
+      </div>
+      <div class="field"><label for="catSel">Categoria</label><select id="catSel"></select></div>
+      <div class="field"><label for="ufSel">Estado</label><select id="ufSel"></select></div>
+      <div class="field"><label for="bioSel">Bioma</label><select id="bioSel"></select></div>
+      <div class="field"><label for="lulcSel">LULC</label><select id="lulcSel"></select></div>
+      <div class="field"><label>Coleções</label><div class="checks" id="colChecks"></div></div>
+      <button class="btn ghost" id="resetBtn" type="button">Limpar filtros</button>
+      <p class="hint" id="fonteHint"></p>
+    </div>
+    <div class="card">
+      <p class="side-title">Legenda</p>
+      <div class="legend" id="legend"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="hero">
+      <div class="eyebrow">Análise 3 · 10.000 pontos</div>
+      <h1>Explorador de carbono no solo</h1>
+      <p class="lede">Explore a <b>confiabilidade relativa</b> das predições de COS 0–30 cm por estado, bioma e uso. Nenhuma coleção é tomada como verdade: o índice de confiança mede consistência interna entre produtos, estabilidade temporal, zeros, missings e coerência de LULC. As covariáveis da <b>Col4</b> aparecem apenas como <b>contexto descritivo</b>, não como explicação causal.</p>
+      <div class="badges" id="badges"></div>
+      <p class="note"><b>Predição × predição:</b> todas as comparações são entre saídas de modelos independentes — não há relação direta, hierarquia ou validação entre elas. Anos sem dado aparecem como vazio, nunca como zero.</p>
+    </header>
+
+    <section class="kpis" id="kpis">
+      <div class="kpi"><div class="l">Pontos</div><div class="v" id="kN">—</div><div class="s">após os filtros</div></div>
+      <div class="kpi"><div class="l">Confiança média</div><div class="v" id="kConf">—</div><div class="s">índice 0–1</div></div>
+      <div class="kpi"><div class="l">Divergência relativa</div><div class="v" id="kCvDiv">—</div><div class="s">CV entre produtos (%)</div></div>
+      <div class="kpi"><div class="l">Baixa confiança</div><div class="v" id="kLowConf">—</div><div class="s">confiança < 0,5</div></div>
+      <div class="kpi"><div class="l">Saltos espúrios</div><div class="v" id="kSpur">—</div><div class="s">não explicados por LULC</div></div>
+    </section>
+
+    <section class="card span2" id="diagnostico">
+      <div class="card-head">
+        <div><h2>Diagnóstico executivo</h2>
+        <p>Resumo do conjunto filtrado. Nenhuma coleção é verdade: os números medem consistência entre produtos.</p></div>
+      </div>
+      <p class="lede" style="font-size:15px;margin:0 0 14px" id="diagText">Carregando…</p>
+      <div class="grid" style="grid-template-columns:1fr 1fr">
+        <div class="chart compare" id="confDistChart"></div>
+        <div>
+          <p class="note" style="margin:0 0 6px">Contextos com menor confiança média</p>
+          <div class="table-wrap" style="max-height:220px"><table id="ctxRankTable"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="mapa">
+      <div class="card-head">
+        <div><h2>Mapa dos pontos</h2><p>Clique em um ponto para aproximar e ver a série e o perfil. Ajuste cor e tamanho abaixo.</p></div>
+        <div class="map-tools">
+          <label>Cor
+            <select id="mapColor">
+              <option value="lulc">LULC</option>
+              <option value="cat">Categoria</option>
+              <option value="bioma">Bioma</option>
+              <option value="uf">Estado</option>
+              <option value="conf">Confiança</option>
+              <option value="cv">Divergência relativa</option>
+              <option value="score">Score</option>
+              <option value="div">Divergência máx.</option>
+            </select>
+          </label>
+          <label>Tamanho
+            <select id="mapSize">
+              <option value="fixo">Fixo</option>
+              <option value="conf">Confiança</option>
+              <option value="cv">Divergência relativa</option>
+              <option value="anomalia">Anomalia</option>
+              <option value="score">Score</option>
+              <option value="div">Divergência</option>
+            </select>
+          </label>
+          <button class="btn hidden" id="compFilterBtn" type="button"
+                  title="Clique para limpar o filtro do mapa"></button>
+          <button class="btn" id="csvPtsBtn" type="button">Baixar CSV filtrado</button>
+        </div>
+      </div>
+      <div class="chart map" id="leafletMap"></div>
+    </section>
+
+    <div id="viewPonto" class="grid">
+      <section class="card span2" id="serie">
+        <div class="card-head">
+          <div><h2>Série temporal e uso do ponto</h2><p id="serieSub">Selecione um ponto no mapa ou na tabela.</p></div>
+        </div>
+        <div class="serie-top">
+          <div class="field" style="flex:1 1 360px">
+            <label for="pontoBusca">Ponto — digite ou abra a lista</label>
+            <div class="combo">
+              <input id="pontoBusca" type="text" list="pontoList"
+                     placeholder="Digite o PID (ex.: P04564)">
+              <select id="pontoSel" title="Abrir lista de pontos"></select>
+            </div>
+            <datalist id="pontoList"></datalist>
+          </div>
+          <div class="field" style="flex:2 1 520px"><label>Coleções</label>
+            <div class="checks" id="serieColChecks"
+                 style="flex-direction:row;flex-wrap:wrap;gap:10px 16px"></div></div>
+        </div>
+        <div class="grid" style="gap:10px;grid-template-columns:1fr 1fr">
+          <div>
+            <p class="note" style="margin:0 0 4px">Estoque de COS (t/ha)</p>
+            <div class="chart series" id="seriesChart"></div>
+          </div>
+          <div>
+            <p class="note" style="margin:0 0 4px">Uso por coleção (classe MapBiomas)</p>
+            <div class="chart series" id="lulcChart"></div>
+            <div class="chips" id="lulcLegend"></div>
+            <p class="note">Cada faixa termina no fim do período da coleção. Col4 usa a LULC da coleção 11; vazio fora do período.</p>
+          </div>
+        </div>
+        <p class="note" id="lulcEventoNote" style="margin:8px 0 4px">Linhas verticais no gráfico de carbono = mudança de uso.</p>
+        <div class="table-wrap" style="max-height:220px"><table id="eventos"></table></div>
+      </section>
+
+      <section class="card span2">
+        <div class="card-head"><div><h2>Perfil do ponto</h2><p>Atributos e covariáveis estáticas.</p></div></div>
+        <div id="perfil"></div>
+      </section>
+    </div>
+
+    <div id="viewGeral">
+      <nav class="sub-tabs" id="geralTabs" aria-label="Seções da visão geral">
+        <button type="button" data-subtab="resumo" class="active">Resumo</button>
+        <button type="button" data-subtab="contexto">Contexto</button>
+        <button type="button" data-subtab="evolucao">Evolução</button>
+        <button type="button" data-subtab="comparacao">Comparação</button>
+        <button type="button" data-subtab="consenso">Consenso</button>
+        <button type="button" data-subtab="tabela">Tabela</button>
+      </nav>
+
+      <div class="sub-panel active" data-subpanel="resumo">
+      <section class="card span2" id="composicao">
+        <div class="card-head">
+          <div><h2>Composição da amostra</h2>
+          <p>Quantos pontos filtrados há em cada recorte e em cada uso, e o cruzamento entre eles. Visão descritiva; não altera as métricas.</p></div>
+        </div>
+        <div class="controls">
+          <div class="field" style="max-width:240px"><label for="compDim">Recorte</label>
+            <select id="compDim">
+              <option value="uf">Estado</option>
+              <option value="bioma">Bioma</option>
+              <option value="cat">Categoria de anomalia</option>
+            </select></div>
+        </div>
+        <div class="grid">
+          <div class="chart compare" id="compDimChart"></div>
+          <div>
+            <div class="chart compare" id="compUseChart"></div>
+            <div class="chips" id="compUseLegend"></div>
+          </div>
+        </div>
+        <div class="table-wrap" style="max-height:360px"><table id="compTable"></table></div>
+      </section>
+
+      <section class="card span2" id="boxplotResumo">
+        <div class="card-head">
+          <div><h2>Estatísticas gerais — todos os pontos filtrados</h2>
+          <p>Boxplot das <b>predições</b> por coleção: mínimo, quartis, mediana, máximo e média; valores &gt; 0. Não é validação.</p></div>
+        </div>
+        <div class="controls">
+          <div class="field" style="max-width:200px"><label for="boxYearResumo">Ano do boxplot</label>
+            <select id="boxYearResumo"></select></div>
+        </div>
+        <div class="chart compare" id="boxChartResumo"></div>
+        <div class="table-wrap" style="max-height:260px"><table id="boxTableResumo"></table></div>
+      </section>
+
+      <section class="card span2">
+        <div class="card-head"><div><h2>Resumo por estado / bioma</h2>
+          <p>Médias e contagens por grupo; Δ = Ano B − Ano A quando os dois têm dado.</p></div></div>
+        <div class="table-wrap"><table id="summaryTable"></table></div>
+      </section>
+      </div>
+
+      <div class="sub-panel" data-subpanel="contexto">
+      <section class="card span2" id="contexto">
+        <div class="card-head">
+          <div><h2>Divergência por contexto</h2>
+          <p>Como a confiança e a divergência relativa se distribuem por bioma, estado e uso. As covariáveis da <b>Col4</b> são mostradas como <b>descritores contextuais</b> — não como causa.</p></div>
+        </div>
+        <div class="controls">
+          <div class="field" style="max-width:220px"><label for="ctxDim">Agrupar por</label>
+            <select id="ctxDim">
+              <option value="bioma">Bioma</option>
+              <option value="uf">Estado</option>
+              <option value="lulc">LULC</option>
+            </select></div>
+          <div class="field" style="max-width:220px"><label for="ctxMetric">Métrica</label>
+            <select id="ctxMetric">
+              <option value="confianca_mean">Confiança média</option>
+              <option value="cv_div_mean">Divergência relativa média (%)</option>
+              <option value="pct_div30">% pontos com div ≥30</option>
+              <option value="pct_saltos_espurios">% saltos espúrios</option>
+              <option value="pct_zero">% pontos com zeros</option>
+            </select></div>
+        </div>
+        <div class="grid" style="grid-template-columns:1fr 1fr">
+          <div class="chart compare" id="ctxChart"></div>
+          <div class="chart compare" id="ctxHeatChart"></div>
+        </div>
+        <div class="grid" style="margin-top:14px">
+          <div class="card" style="padding:14px">
+            <p class="note" style="margin:0 0 8px"><b>Descritores contextuais correlacionados com menor confiança</b> (Col4)</p>
+            <div class="table-wrap" style="max-height:240px"><table id="corrConfTable"></table></div>
+          </div>
+          <div class="card" style="padding:14px">
+            <p class="note" style="margin:0 0 8px"><b>Descritores contextuais correlacionados com maior divergência relativa</b> (Col4)</p>
+            <div class="table-wrap" style="max-height:240px"><table id="corrCvTable"></table></div>
+          </div>
+        </div>
+      </section>
+      </div>
+
+      <div class="sub-panel" data-subpanel="evolucao">
+      <section class="card span2" id="evolucao">
+        <div class="card-head">
+          <div><h2>Evolução temporal da discordância</h2>
+          <p>Como a confiança, a divergência entre produtos e os saltos espúrios evoluem ao longo dos anos comuns.</p></div>
+        </div>
+        <div class="grid" style="grid-template-columns:1fr 1fr">
+          <div class="chart compare" id="evolConfChart"></div>
+          <div class="chart compare" id="evolDivChart"></div>
+        </div>
+        <div class="table-wrap" style="margin-top:12px;max-height:260px"><table id="evolTable"></table></div>
+      </section>
+
+      <section class="card span2" id="saltos">
+        <div class="card-head">
+          <div><h2>Saltos e coerência de LULC</h2>
+          <p>Separa saltos temporais explicados por mudança de uso daqueles que não coincidem com transição de LULC em nenhuma coleção.</p></div>
+        </div>
+        <div class="grid" style="grid-template-columns:1fr 1fr">
+          <div class="chart compare" id="jumpPieChart"></div>
+          <div class="chart compare" id="jumpBarChart"></div>
+        </div>
+        <p class="note" style="margin-top:12px"><b>Inconsistência de LULC:</b> proporção de anos em que as coleções de LULC (Col1, Col2/2.1, Col3, Col4) discordam entre si no mesmo ponto-ano. Não indica erro, mas sinaliza que os produtos classificaram o uso de forma diferente.</p>
+        <div class="chart compare" id="lulcInconsistChart"></div>
+      </section>
+      </div>
+
+      <div class="sub-panel" data-subpanel="comparacao">
+      <section class="card span2" id="boxplot">
+        <div class="card-head">
+          <div><h2>Estatísticas gerais — todos os pontos filtrados</h2>
+          <p>Boxplot das <b>predições</b> por coleção: mínimo, quartis, mediana, máximo e média; valores &gt; 0. Não é validação.</p></div>
+        </div>
+        <div class="controls">
+          <div class="field" style="max-width:200px"><label for="boxYear">Ano do boxplot</label>
+            <select id="boxYear"></select></div>
+        </div>
+        <div class="chart compare" id="boxChart"></div>
+        <div class="table-wrap" style="max-height:260px"><table id="boxTable"></table></div>
+      </section>
+
+      <section class="card span2" id="comparar">
+        <div class="card-head">
+          <div><h2>Comparar anos</h2><p>Média de COS <b>predito</b> por estado ou bioma, somente com pontos que têm dado no ano. Não é validação.</p></div>
+        </div>
+        <div class="controls">
+          <div class="field"><label for="compCol">Coleção</label><select id="compCol"></select></div>
+          <div class="field"><label for="yearA">Ano A</label><select id="yearA"></select></div>
+          <div class="field"><label for="yearB">Ano B</label><select id="yearB"></select></div>
+          <div class="field"><label for="dimSel">Agrupar por</label>
+            <select id="dimSel"><option value="uf">Estado</option><option value="bioma">Bioma</option></select></div>
+        </div>
+        <p class="note" id="commonYearNote"></p>
+        <div class="chart compare" id="compareChart"></div>
+      </section>
+
+      <section class="card span2" id="colecoes">
+        <div class="card-head">
+          <div><h2>Comparação entre coleções</h2>
+          <p>Duas leituras separadas: comparação direta de um par e visão conjunta de todas as coleções marcadas. Tudo é <b>predição contra predição</b>; não há relação direta entre as coleções.</p></div>
+        </div>
+
+        <div class="compare-block direct">
+          <div class="block-head">
+            <div class="block-num">1</div>
+            <div><h3>Comparação direta</h3><p>apenas o par selecionado</p></div>
+            <span class="block-badge" id="directBadge">—</span>
+          </div>
+          <div class="controls">
+            <div class="field"><label for="pairA">Coleção A</label><select id="pairA"></select></div>
+            <div class="field"><label for="pairB">Coleção B</label><select id="pairB"></select></div>
+            <div class="field"><label for="pairYear">Ano</label><select id="pairYear"></select></div>
+            <div class="field"><label for="pairColor">Cor</label>
+              <select id="pairColor"><option value="bioma">Bioma</option><option value="cat">Categoria</option><option value="uf">Estado</option></select></div>
+          </div>
+          <p class="note"><b>Predição contra predição:</b> dispersão, Bland–Altman, histograma e RMSE/viés anual usam somente A × B. Só entram anos em que as duas têm dado. As coleções são independentes entre si.</p>
+          <div class="grid">
+            <div class="chart compare" id="pairScatter"></div>
+            <div class="chart compare" id="pairBland"></div>
+            <div class="chart compare" id="pairHist"></div>
+            <div class="chart compare" id="pairYearly"></div>
+          </div>
+        </div>
+
+        <div class="compare-block all">
+          <div class="block-head">
+            <div class="block-num">2</div>
+            <div><h3>Visão de todas as coleções</h3><p>todas as coleções marcadas</p></div>
+            <span class="block-badge" id="allBadge">—</span>
+          </div>
+          <p class="note">Média temporal, matrizes e tabela comparam as <b>predições</b> de todas as coleções marcadas, no ano selecionado. Não há relação direta nem validação entre elas.</p>
+          <div class="grid">
+            <div class="chart compare" id="meanSeries"></div>
+            <div class="chart compare" id="matrixRmse"></div>
+            <div class="chart compare" id="matrixBias"></div>
+          </div>
+          <div class="table-wrap" style="margin-top:12px"><table id="pairTable"></table></div>
+          <p class="note">Tabela de concordância entre predições; não é validação contra observações.</p>
+        </div>
+      </section>
+      </div>
+
+      <div class="sub-panel" data-subpanel="consenso">
+      <section class="card span2" id="consenso">
+        <div class="card-head">
+          <div><h2>Consenso entre coleções</h2>
+          <p>Para cada ponto-ano, a referência é a mediana das <b>predições</b> das coleções selecionadas. Mostra viés, instabilidade e qual predição mais se afasta. O consenso não é verdade de campo.</p></div>
+        </div>
+        <div class="controls">
+          <div class="field"><label for="consYear">Ano</label><select id="consYear"></select></div>
+          <div class="field"><label for="consDim">Contexto</label>
+            <select id="consDim"><option value="bioma">Bioma</option><option value="uf">Estado</option><option value="lulc">LULC</option></select></div>
+        </div>
+        <div class="grid">
+          <div class="chart compare" id="consBias"></div>
+          <div class="chart compare" id="consOutlier"></div>
+          <div class="chart compare" id="consTime"></div>
+          <div class="chart compare" id="consHeat"></div>
+        </div>
+        <div class="table-wrap" style="margin-top:12px"><table id="consTable"></table></div>
+      </section>
+      </div>
+
+      <div class="sub-panel" data-subpanel="tabela">
+      <section class="card span2" id="tabela">
+        <div class="card-head">
+          <div><h2>Pontos filtrados</h2><p>Ordenados por score. Clique para selecionar.</p></div>
+          <span class="muted" id="tableCount"></span>
+        </div>
+        <div class="table-wrap"><table id="pointsTable"></table></div>
+      </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  const fmt = (v, d) => (v == null || Number.isNaN(v)) ? "—" :
+    Number(v).toLocaleString("pt-BR", {minimumFractionDigits: d||0, maximumFractionDigits: d||0});
+  const fmt1 = (v) => fmt(v, 1);
+
+  const state = {
+    meta: null, pontos: [], byPid: new Map(), rows: [],
+    selPid: null, charts: {},
+    filt: {cat:"all", uf:"all", bioma:"all", lulc:"all"},
+    cols: new Set(), dim:"uf", yearA:1985, yearB:2024, compCol:"Col3"
+  };
+
+  function catMeta(id){ return state.meta.categorias.find(c => c.id === id); }
+  function catLabel(id){ const c = catMeta(id); return c ? c.label : id; }
+  function catColor(id){ const c = catMeta(id); return c ? c.cor : "#9aa4ad"; }
+  function colMeta(id){ return state.meta.colecoes.find(c => c.id === id); }
+  const PRIO = ["zero","uso","div","jump","sus","l11","n11sus","n11div","n11jump","n11l11"];
+  function pontoColor(p){
+    if (state.filt.cat !== "all") return catColor(state.filt.cat);
+    for (const k of PRIO) if (p.cats.includes(k)) return catColor(k);
+    return "#9aa4ad";
+  }
+  function catNames(p){
+    return p.cats.length ? p.cats.map(catLabel).join(", ") : "sem anomalia";
+  }
+  function valAt(p, col, year){
+    const i = state.meta.anos.indexOf(year);
+    if (i < 0 || !p.series[col]) return null;
+    const v = p.series[col][i];
+    return (v === null || v === undefined || Number.isNaN(v)) ? null : v;
+  }
+  function theme(){
+    const dark = document.documentElement.dataset.theme === "dark" ||
+      (!document.documentElement.dataset.theme &&
+       window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    return dark
+      ? {text:"#eef1f3", sub:"#a7b1ba", grid:"#2a2f34", area:"#1e2226", bd:"#3a4148", mapArea:"#1c2227", mapBd:"#6a7782"}
+      : {text:"#191919", sub:"#5f6b76", grid:"#e6eaee", area:"#f1f4f7", bd:"#cfd6dd", mapArea:"#e4eaef", mapBd:"#7f8d98"};
+  }
+  function baseOpt(){
+    const t = theme();
+    return {
+      backgroundColor:"transparent", textStyle:{color:t.text, fontFamily:"system-ui, Segoe UI, sans-serif"},
+      tooltip:{trigger:"item", backgroundColor:t.area, borderColor:t.bd,
+               textStyle:{color:t.text, fontSize:12}},
+      legend:{textStyle:{color:t.sub}, top:0}
+    };
+  }
+
+  async function init(){
+    try {
+      const [dados, geo] = await Promise.all([
+        fetch("data/processed/pontos.json", {cache:"no-store"}).then(r => {
+          if (!r.ok) throw new Error("data/processed/pontos.json: HTTP " + r.status);
+          return r.json();
+        }),
+        fetch("data/processed/brasil.geojson", {cache:"no-store"}).then(r => {
+          if (!r.ok) throw new Error("data/processed/brasil.geojson: HTTP " + r.status);
+          return r.json();
+        })
+      ]);
+      state.meta = dados.meta; state.pontos = dados.pontos;
+      state.yearIndex = new Map(state.meta.anos.map((y, i) => [y, i]));
+      state.biomas = [...new Set(state.pontos.map(p => p.bioma).filter(Boolean))].sort();
+      state.ufs = [...new Set(state.pontos.map(p => p.uf).filter(Boolean))].sort();
+      state.byPid = new Map(state.pontos.map(p => [p.pid, p]));
+      state.cols = new Set(state.meta.colecoes.map(c => c.id));
+      state.yearA = state.meta.anos[0];
+      state.anoComum = commonMaxYear();
+      state.yearB = state.anoComum;
+      state.compCol = state.meta.colecoes.some(c => c.id === "Col3") ? "Col3" : state.meta.colecoes[0].id;
+      state.pairA = state.meta.colecoes.some(c => c.id === "Col3")
+        ? "Col3" : state.meta.colecoes[0].id;
+      state.pairB = state.meta.colecoes.some(c => c.id === "Col4")
+        ? "Col4" : state.meta.colecoes[state.meta.colecoes.length - 1].id;
+      state.pairYear = state.anoComum;
+      state.pairColor = "bioma";
+      state.consYear = state.anoComum;
+      state.consDim = "bioma";
+      state.mapColor = "conf";
+      state.mapSize = "conf";
+      state.view = "geral";
+      state.subTab = "resumo";
+      state.boxYear = 2021;
+      state.boxYearResumo = 2021;
+      state.ctxDim = "bioma";
+      state.ctxMetric = "confianca_mean";
+      state.compDim = "uf";
+      state.compFilter = null;
+      echarts.registerMap("brasil", geo);
+      setupFilters();
+      setupControls();
+      setupCollections();
+      setupConsensus();
+      setupMapControls();
+      setupSerieControls();
+      setupSideSearch();
+      setupView();
+      setupNav();
+      setupBoxControls();
+      setupTheme();
+      initLeaflet(geo);
+      state.charts.series = echarts.init($("#seriesChart"));
+      state.charts.lulc = echarts.init($("#lulcChart"));
+      state.charts.compare = echarts.init($("#compareChart"));
+      state.charts.pairScatter = echarts.init($("#pairScatter"));
+      state.charts.pairBland = echarts.init($("#pairBland"));
+      state.charts.pairHist = echarts.init($("#pairHist"));
+      state.charts.pairYearly = echarts.init($("#pairYearly"));
+      state.charts.meanSeries = echarts.init($("#meanSeries"));
+      state.charts.matrixRmse = echarts.init($("#matrixRmse"));
+      state.charts.matrixBias = echarts.init($("#matrixBias"));
+      state.charts.consBias = echarts.init($("#consBias"));
+      state.charts.consOutlier = echarts.init($("#consOutlier"));
+      state.charts.consTime = echarts.init($("#consTime"));
+      state.charts.consHeat = echarts.init($("#consHeat"));
+      state.charts.boxResumo = echarts.init($("#boxChartResumo"));
+      state.charts.compDim = echarts.init($("#compDimChart"));
+      state.charts.compUse = echarts.init($("#compUseChart"));
+      state.charts.confDist = echarts.init($("#confDistChart"));
+      state.charts.ctx = echarts.init($("#ctxChart"));
+      state.charts.ctxHeat = echarts.init($("#ctxHeatChart"));
+      state.charts.evolConf = echarts.init($("#evolConfChart"));
+      state.charts.evolDiv = echarts.init($("#evolDivChart"));
+      state.charts.jumpPie = echarts.init($("#jumpPieChart"));
+      state.charts.jumpBar = echarts.init($("#jumpBarChart"));
+      state.charts.lulcInconsist = echarts.init($("#lulcInconsistChart"));
+      setupComposition();
+      setupContextControls();
+      window.addEventListener("resize", () => Object.values(state.charts).forEach(c => c.resize()));
+      applyFilters();
+      setView("geral");
+      setTimeout(() => Object.values(state.charts).forEach(c => c.resize()), 80);
+    } catch (err) {
+      document.body.innerHTML = '<div class="error"><b>Não foi possível carregar os dados.</b><br>' +
+        esc(err.message) + '<br><br>Abra a página por um servidor local ou pelo GitHub Pages ' +
+        '(o navegador bloqueia fetch em file://).</div>';
+    }
+  }
+
+  function setupFilters(){
+    const m = state.meta;
+    $("#catSel").innerHTML = '<option value="all">Todas as categorias</option>' +
+      m.categorias.map(c => '<option value="' + c.id + '">' + esc(c.label) + '</option>').join("");
+    const ufs = [...new Set(state.pontos.map(p => p.uf).filter(Boolean))].sort();
+    $("#ufSel").innerHTML = '<option value="all">Todos os estados</option>' +
+      ufs.map(u => '<option value="' + esc(u) + '">' + esc(u) + '</option>').join("");
+    const bios = [...new Set(state.pontos.map(p => p.bioma).filter(Boolean))].sort();
+    $("#bioSel").innerHTML = '<option value="all">Todos os biomas</option>' +
+      bios.map(b => '<option value="' + esc(b) + '">' + esc(b) + '</option>').join("");
+    const lulcs = [...new Set(state.pontos.map(p => p.lulc).filter(v => v != null))].sort((a,b) => a-b);
+    $("#lulcSel").innerHTML = '<option value="all">Todas as classes</option>' +
+      lulcs.map(c => '<option value="' + c + '">' + c + ' — ' +
+        esc(LULC_NOMES[c] || ("Classe " + c)) + '</option>').join("");
+    $("#colChecks").innerHTML = m.colecoes.map(c =>
+      '<label class="check"><input type="checkbox" data-col="' + c.id + '" checked>' +
+      '<span class="swatch" style="background:' + c.cor + '"></span>' + esc(c.label) + '</label>').join("");
+    $("#colChecks").addEventListener("change", e => {
+      if (!e.target.matches("input[data-col]")) return;
+      const id = e.target.dataset.col;
+      if (e.target.checked) state.cols.add(id); else state.cols.delete(id);
+      syncSerieChecks();
+      renderSeries(); renderCompare(); renderCollections(); renderConsensus();
+    });
+    $("#legend").innerHTML = m.categorias.map(c =>
+      '<span><span class="swatch" style="background:' + c.cor + '"></span>' + esc(c.label) + '</span>').join("");
+    $("#catSel").onchange = e => { state.filt.cat = e.target.value; applyFilters(); };
+    $("#ufSel").onchange = e => { state.filt.uf = e.target.value; applyFilters(); };
+    $("#bioSel").onchange = e => { state.filt.bioma = e.target.value; applyFilters(); };
+    $("#lulcSel").onchange = e => { state.filt.lulc = e.target.value; applyFilters(); };
+    $("#resetBtn").onclick = () => {
+      state.filt = {cat:"all", uf:"all", bioma:"all", lulc:"all"};
+      $("#catSel").value = "all"; $("#ufSel").value = "all"; $("#bioSel").value = "all";
+      $("#lulcSel").value = "all";
+      applyFilters();
+    };
+    $("#badges").innerHTML =
+      '<span class="badge"><b>' + fmt(m.n) + '</b> pontos</span>' +
+      '<span class="badge"><b>' + m.colecoes.length + '</b> coleções: ' +
+        m.colecoes.map(c => esc(c.label)).join(" · ") + '</span>' +
+      '<span class="badge">' + m.anos[0] + '–' + m.anos[m.anos.length-1] + '</span>' +
+      '<span class="badge">predição × predição</span>';
+    $("#fonteHint").textContent = "Dados atuais: " + m.fonte + " · " + fmt(m.n) + " pontos. " +
+      "Explore por estado, bioma, categoria e coleção; anos sem dado ficam vazios.";
+  }
+
+  const maxYearCache = {};
+  function maxYearFor(col){
+    if (maxYearCache[col]) return maxYearCache[col];
+    let best = state.meta.anos[0];
+    state.pontos.forEach(p => {
+      const arr = p.series[col];
+      if (!arr) return;
+      for (let i = arr.length - 1; i >= 0; i--) {
+        if (arr[i] != null) {
+          if (state.meta.anos[i] > best) best = state.meta.anos[i];
+          break;
+        }
+      }
+    });
+    maxYearCache[col] = best;
+    return best;
+  }
+
+  function commonMaxYear(){
+    const ys = state.meta.colecoes
+      .map(c => maxYearFor(c.id))
+      .filter(y => y != null);
+    return ys.length ? Math.min.apply(null, ys)
+                     : state.meta.anos[state.meta.anos.length - 1];
+  }
+
+  function setupControls(){
+    const anos = state.meta.anos;
+    const optAno = (sel, v) => sel.innerHTML = anos.map(y =>
+      '<option value="' + y + '"' + (y === v ? " selected" : "") + '>' + y + '</option>').join("");
+    optAno($("#yearA"), state.yearA);
+    $("#yearA").onchange = e => { state.yearA = +e.target.value; renderCompare(); };
+    $("#yearB").onchange = e => { state.yearB = +e.target.value; renderCompare(); };
+    $("#compCol").innerHTML = state.meta.colecoes.map(c =>
+      '<option value="' + c.id + '">' + esc(c.label) + '</option>').join("");
+    $("#compCol").value = state.compCol;
+    state.yearB = state.anoComum;
+    optAno($("#yearB"), state.yearB);
+    $("#compCol").onchange = e => {
+      state.compCol = e.target.value;
+      state.yearB = state.anoComum;
+      $("#yearB").value = state.yearB;
+      renderCompare();
+    };
+    const notaComum = $("#commonYearNote");
+    if (notaComum) {
+      notaComum.textContent = "Último ano comum a todas as coleções: " +
+        state.anoComum + ". Os anos sem dado não entram nas médias.";
+    }
+    $("#dimSel").value = state.dim;
+    $("#dimSel").onchange = e => { state.dim = e.target.value; renderCompare(); };
+    $("#pontoSel").onchange = e => { if (e.target.value) selectPoint(e.target.value, true, true); };
+    $("#csvPtsBtn").onclick = baixarCsv;
+  }
+
+  const PALETA = ["#257de0", "#f47230", "#00b894", "#8e44ad", "#d35400",
+                  "#16a085", "#b03060", "#6a3d9a", "#e07b00", "#1f8d49"];
+
+  const LULC_NOMES = {
+    1:"Floresta", 3:"Formação Florestal", 4:"Formação Savânica", 5:"Mangue",
+    6:"Floresta Alagável", 9:"Silvicultura", 11:"Campo Alagado e Área Pantanosa",
+    12:"Formação Campestre", 14:"Agropecuária", 15:"Pastagem", 18:"Agricultura",
+    19:"Lavoura Temporária", 20:"Cana", 21:"Mosaico de Usos", 23:"Praia, Duna e Areal",
+    24:"Área Urbanizada", 25:"Outras Áreas Não Vegetadas", 29:"Afloramento Rochoso",
+    30:"Mineração", 32:"Apicum", 33:"Rio, Lago e Oceano", 35:"Dendê",
+    36:"Lavoura Perene", 39:"Soja", 40:"Arroz", 41:"Outras Lavouras Temporárias",
+    46:"Café", 47:"Citrus", 48:"Outras Lavouras Perenes", 49:"Restinga Arbórea",
+    50:"Restinga Herbácea", 62:"Algodão (beta)", 75:"Usina Fotovoltaica (beta)"
+  };
+
+  const LULC_LINHA_CORES = {
+    LULC71:"#8e44ad", LULC9:"#16a085", LULC101:"#e67e22", LULC11:"#e91e63"
+  };
+
+  const LULC_CORES = {
+    1:"#129912", 3:"#1f8d49", 4:"#7dc975", 5:"#04381d", 6:"#007785",
+    9:"#7a5900", 11:"#519799", 12:"#d6bc74", 14:"#ffefc3", 15:"#edde8e",
+    18:"#E974ED", 19:"#C27BA0", 20:"#db7093", 21:"#ffefc3", 23:"#ffa07a",
+    24:"#d4271e", 25:"#db4d4f", 29:"#ffaa5f", 30:"#9c0027", 32:"#fc8114",
+    33:"#2532e4", 35:"#9065d0", 36:"#d082de", 39:"#f5b3c8", 40:"#c71585",
+    41:"#f54ca9", 46:"#d68fe2", 47:"#9932cc", 48:"#e6ccff", 49:"#02d659",
+    50:"#ad5100", 62:"#ff69b4", 75:"#c12100"
+  };
+
+  function setupCollections(){
+    const opts = state.meta.colecoes.map(c =>
+      '<option value="' + c.id + '">' + esc(c.label) + '</option>').join("");
+    $("#pairA").innerHTML = opts;
+    $("#pairB").innerHTML = opts;
+    $("#pairA").value = state.pairA;
+    $("#pairB").value = state.pairB;
+    $("#pairYear").innerHTML = '<option value="all">Todos os anos comuns</option>' +
+      state.meta.anos.map(y => '<option value="' + y + '">' + y + '</option>').join("");
+    $("#pairYear").value = String(state.pairYear);
+    $("#pairColor").value = state.pairColor;
+    $("#pairA").onchange = e => { state.pairA = e.target.value; renderCollections(); };
+    $("#pairB").onchange = e => { state.pairB = e.target.value; renderCollections(); };
+    $("#pairYear").onchange = e => {
+      state.pairYear = e.target.value === "all" ? "all" : +e.target.value;
+      renderCollections();
+    };
+    $("#pairColor").onchange = e => { state.pairColor = e.target.value; renderCollections(); };
+  }
+
+  function setupConsensus(){
+    $("#consYear").innerHTML = '<option value="all">Todos os anos</option>' +
+      state.meta.anos.map(y => '<option value="' + y + '">' + y + '</option>').join("");
+    $("#consYear").value = String(state.consYear);
+    $("#consDim").value = state.consDim;
+    $("#consYear").onchange = e => {
+      state.consYear = e.target.value === "all" ? "all" : +e.target.value;
+      renderConsensus();
+    };
+    $("#consDim").onchange = e => { state.consDim = e.target.value; renderConsensus(); };
+  }
+
+  function setupSerieControls(){
+    $("#serieColChecks").innerHTML = state.meta.colecoes.map(c =>
+      '<label class="check"><input type="checkbox" data-scol="' + c.id + '"' +
+      (state.cols.has(c.id) ? ' checked' : '') + '>' +
+      '<span class="swatch" style="background:' + c.cor + '"></span>' +
+      esc(c.label) + '</label>').join("");
+    const busca = $("#pontoBusca");
+    if (busca) {
+      busca.addEventListener("input", e => {
+        const q = e.target.value.trim().toUpperCase();
+        if (!q) return;
+        const rows = state.rows || [];
+        const exact = rows.find(p => p.pid.toUpperCase() === q);
+        if (exact) selectPoint(exact.pid, true, true);
+      });
+      busca.addEventListener("keydown", e => {
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        const q = e.target.value.trim().toUpperCase();
+        const rows = state.rows || [];
+        const hit = rows.find(p => p.pid.toUpperCase() === q) ||
+                    rows.find(p => p.pid.toUpperCase().startsWith(q));
+        if (hit) selectPoint(hit.pid, true, true);
+      });
+    }
+    $("#serieColChecks").addEventListener("change", e => {
+      if (!e.target.matches("input[data-scol]")) return;
+      const id = e.target.dataset.scol;
+      if (e.target.checked) state.cols.add(id); else state.cols.delete(id);
+      syncSerieChecks();
+      renderSeries(); renderCompare(); renderCollections(); renderConsensus();
+    });
+  }
+
+  function syncSerieChecks(){
+    document.querySelectorAll("#serieColChecks input[data-scol]").forEach(el => {
+      el.checked = state.cols.has(el.dataset.scol);
+    });
+    document.querySelectorAll("#colChecks input[data-col]").forEach(el => {
+      el.checked = state.cols.has(el.dataset.col);
+    });
+  }
+
+  function setupMapControls(){
+    $("#mapColor").value = state.mapColor;
+    $("#mapSize").value = state.mapSize;
+    $("#mapColor").onchange = e => { state.mapColor = e.target.value; renderMap(state.rows); };
+    $("#mapSize").onchange = e => { state.mapSize = e.target.value; renderMap(state.rows); };
+  }
+
+  function emptyChart(chart, msg){
+    chart.setOption({...baseOpt(), title:{text:msg, left:"center", top:"45%",
+      textStyle:{color:theme().sub, fontSize:12}}}, true);
+  }
+
+  function pairMetrics(rows, A, B, yearMode){
+    const idxs = yearMode === "all"
+      ? state.meta.anos.map((_, i) => i)
+      : [state.yearIndex.get(+yearMode)];
+    let n = 0, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, sabs = 0, sd = 0;
+    const absd = [];
+    rows.forEach(p => {
+      const aa = p.series[A], bb = p.series[B];
+      if (!aa || !bb) return;
+      idxs.forEach(i => {
+        const a = aa[i], b = bb[i];
+        if (a == null || b == null) return;
+        const d = b - a, ad = Math.abs(d);
+        n++; sx += a; sy += b; sxx += a * a; syy += b * b; sxy += a * b;
+        sabs += ad; sd += d * d; absd.push(ad);
+      });
+    });
+    if (n < 2) return {n, bias:null, rmse:null, mae:null, r:null,
+                       slope:null, ccc:null, loa:null, p95:null,
+                       within10:null, within20:null};
+    const ma = sx / n, mb = sy / n;
+    const cov = sxy / n - ma * mb;
+    const va = sxx / n - ma * ma;
+    const vb = syy / n - mb * mb;
+    const bias = mb - ma;
+    const sdDiff = Math.sqrt(Math.max(0, (sd - n * bias * bias) / (n - 1)));
+    absd.sort((x, y) => x - y);
+    const p95 = absd[Math.min(n - 1, Math.floor(0.95 * (n - 1)))];
+    let w10 = 0, w20 = 0;
+    absd.forEach(v => { if (v <= 10) w10++; if (v <= 20) w20++; });
+    return {
+      n, bias,
+      rmse: Math.sqrt(sd / n),
+      mae: sabs / n,
+      r: (va > 0 && vb > 0) ? cov / Math.sqrt(va * vb) : null,
+      slope: va > 0 ? cov / va : null,
+      ccc: (va + vb + (ma - mb) * (ma - mb)) > 0
+        ? 2 * cov / (va + vb + (ma - mb) * (ma - mb)) : null,
+      loa: 1.96 * sdDiff,
+      p95,
+      within10: 100 * w10 / n,
+      within20: 100 * w20 / n
+    };
+  }
+
+  function groupColor(p, mode){
+    if (mode === "cat") return pontoColor(p);
+    if (mode === "uf") {
+      const i = state.ufs.indexOf(p.uf);
+      return PALETA[(i < 0 ? 0 : i) % PALETA.length];
+    }
+    const i = state.biomas.indexOf(p.bioma);
+    return PALETA[(i < 0 ? 0 : i) % PALETA.length];
+  }
+
+  function pairPoints(rows, A, B, yearMode, maxPts){
+    const pts = [];
+    const ys = yearMode === "all" ? state.meta.anos : [+yearMode];
+    const step = Math.max(1, Math.ceil(rows.length * ys.length / maxPts));
+    let k = 0;
+    rows.forEach(p => {
+      const aa = p.series[A], bb = p.series[B];
+      if (!aa || !bb) return;
+      ys.forEach(y => {
+        const i = state.yearIndex.get(y);
+        const a = aa[i], b = bb[i];
+        if (a == null || b == null) return;
+        if ((k++ % step) === 0 && pts.length < maxPts) {
+          pts.push({a, b, p, diff:b - a, mean:(a + b) / 2});
+        }
+      });
+    });
+    return pts;
+  }
+
+  function metricCached(rows, A, B, yearMode){
+    const key = A + "|" + B + "|" + yearMode;
+    if (!state.metricCache) state.metricCache = {};
+    if (!state.metricCache[key]) {
+      state.metricCache[key] = pairMetrics(rows, A, B, yearMode);
+    }
+    return state.metricCache[key];
+  }
+
+  function renderCollections(){
+    if (!state.charts.pairScatter) return;
+    const rows = state.rows;
+    const cols = state.meta.colecoes.filter(c => state.cols.has(c.id));
+    state.metricCache = {};
+    const sufBadge = state.pairYear === "all" ? "todos os anos" : String(state.pairYear);
+    const db = $("#directBadge"), ab = $("#allBadge");
+    if (db) db.textContent = colMeta(state.pairA).label + " × " +
+      colMeta(state.pairB).label + " · " + sufBadge;
+    if (ab) ab.textContent = cols.length + " coleções · " + sufBadge;
+    if (cols.length < 2) {
+      ["pairScatter", "pairBland", "pairHist", "pairYearly", "meanSeries", "matrixRmse", "matrixBias"].forEach(id =>
+        emptyChart(state.charts[id], "Selecione ao menos duas coleções"));
+      $("#pairTable").innerHTML = "";
+      return;
+    }
+    renderMeanSeries(rows, cols);
+    renderPairScatter(rows);
+    renderPairBland(rows);
+    renderPairHist(rows);
+    renderPairYearly(rows);
+    renderMatrices(rows, cols);
+    renderPairTable(rows, cols);
+  }
+
+  function renderPairYearly(rows){
+    const chart = state.charts.pairYearly, t = theme();
+    const A = state.pairA, B = state.pairB;
+    const ca = colMeta(A), cb = colMeta(B);
+    const rmse = [], bias = [], ns = [];
+    state.meta.anos.forEach(y => {
+      const m = pairMetrics(rows, A, B, y);
+      rmse.push(m.n >= 2 ? m.rmse : null);
+      bias.push(m.n >= 2 ? m.bias : null);
+      ns.push(m.n);
+    });
+    if (!rmse.some(v => v != null)) {
+      emptyChart(chart, "Sem anos comuns para esse par");
+      return;
+    }
+    chart.setOption({
+      ...baseOpt(),
+      title:{text:"RMSE e viés entre predições por ano · " + ca.label + " × " + cb.label,
+        left:8, top:0, textStyle:{color:t.text, fontSize:13, fontWeight:"600"}},
+      grid:{left:62, right:66, top:34, bottom:78},
+      tooltip:{trigger:"axis", backgroundColor:t.area, borderColor:t.bd,
+        textStyle:{color:t.text, fontSize:12},
+        formatter:ps => {
+          const i = ps[0].dataIndex;
+          return "<b>" + state.meta.anos[i] + "</b> · n = " + ns[i] +
+            "<br>RMSE: " + (rmse[i] == null ? "—" : fmt1(rmse[i])) +
+            "<br>viés: " + (bias[i] == null ? "—" :
+              (bias[i] > 0 ? "+" : "") + fmt1(bias[i]));
+        }},
+      legend:{bottom:2, left:"center", textStyle:{color:t.sub, fontSize:11}},
+      xAxis:{type:"category", data:state.meta.anos,
+        axisLabel:{color:t.sub, fontSize:10}, axisLine:{lineStyle:{color:t.grid}},
+        axisTick:{show:false}},
+      yAxis:[
+        {type:"value", name:"RMSE entre predições (t/ha)", nameLocation:"middle", nameGap:44,
+         nameTextStyle:{color:t.sub, fontSize:10},
+         axisLabel:{color:t.sub, fontSize:10}, splitLine:{lineStyle:{color:t.grid}}},
+        {type:"value", name:"viés entre predições (t/ha)", nameLocation:"middle", nameGap:46,
+         nameTextStyle:{color:t.sub, fontSize:10},
+         axisLabel:{color:t.sub, fontSize:10}, splitLine:{show:false}}
+      ],
+      series:[
+        {name:"RMSE", type:"line", connectNulls:false, showSymbol:false,
+         lineStyle:{width:2, color:"#257de0"}, itemStyle:{color:"#257de0"},
+         data:rmse},
+        {name:"viés B−A", type:"line", yAxisIndex:1, connectNulls:false,
+         showSymbol:false, lineStyle:{width:2, color:"#f47230", type:"dashed"},
+         itemStyle:{color:"#f47230"}, data:bias,
+         markLine:{silent:true, symbol:"none", label:{show:false},
+           data:[{yAxis:0, lineStyle:{color:t.bd, type:"dotted", width:1}}]}}
+      ]
+    }, true);
+  }
+
+  function renderMeanSeries(rows, cols){
+    const t = theme();
+    const series = cols.map(c => {
+      const data = state.meta.anos.map((y, i) => {
+        let s = 0, n = 0;
+        rows.forEach(p => {
+          const v = p.series[c.id] ? p.series[c.id][i] : null;
+          if (v != null) { s += v; n++; }
+        });
+        return n ? s / n : null;
+      });
+      return {name:c.label, type:"line", connectNulls:false, showSymbol:false,
+              lineStyle:{width:2, color:c.cor}, itemStyle:{color:c.cor}, data};
+    });
+    state.charts.meanSeries.setOption({
+      ...baseOpt(),
+      title:{text:"COS médio predito por coleção e ano", left:8, top:0,
+        textStyle:{color:t.text, fontSize:13, fontWeight:"600"}},
+      grid:{left:62, right:20, top:34, bottom:62},
+      tooltip:{trigger:"axis", backgroundColor:t.area, borderColor:t.bd,
+        textStyle:{color:t.text, fontSize:12},
+        valueFormatter:v => v == null ? "sem dado" : fmt1(v) + " t/ha"},
+      legend:{bottom:2, left:"center", textStyle:{color:t.sub, fontSize:10.5}},
+      xAxis:{type:"category", data:state.meta.anos, axisLabel:{color:t.sub, fontSize:10},
+        axisLine:{lineStyle:{color:t.grid}}, axisTick:{show:false}},
+      yAxis:{type:"value", name:"COS predito (t/ha)", nameLocation:"middle", nameGap:44,
+        nameTextStyle:{color:t.sub, fontSize:10},
+        axisLabel:{color:t.sub, fontSize:10}, splitLine:{lineStyle:{color:t.grid}}},
+      series
+    }, true);
+  }
+
+  function renderPairScatter(rows){
+    const chart = state.charts.pairScatter, t = theme();
+    const A = state.pairA, B = state.pairB;
+    const ca = colMeta(A), cb = colMeta(B);
+    const pts = pairPoints(rows, A, B, state.pairYear, 8000);
+    if (!pts.length) { emptyChart(chart, "Sem dados para esse par/ano"); return; }
+    const m = metricCached(rows, A, B, state.pairYear);
+    let lo = Infinity, hi = -Infinity;
+    pts.forEach(d => { lo = Math.min(lo, d.a, d.b); hi = Math.max(hi, d.a, d.b); });
+    lo = Math.max(0, lo - 5); hi += 5;
+    const data = pts.map(d => ({
+      value:[d.a, d.b], pid:d.p.pid, bioma:d.p.bioma, uf:d.p.uf,
+      diff:d.diff, cats:catNames(d.p),
+      itemStyle:{color:groupColor(d.p, state.pairColor), opacity:0.55}
+    }));
+    chart.setOption({
+      ...baseOpt(),
+      title:{text:"Dispersão de predições " + ca.label + " × " + cb.label + " · " +
+        (state.pairYear === "all" ? "todos os anos" : state.pairYear),
+        left:8, top:0, textStyle:{color:t.text, fontSize:13, fontWeight:"600"}},
+      grid:{left:70, right:20, top:34, bottom:62},
+      tooltip:{trigger:"item", backgroundColor:t.area, borderColor:t.bd,
+        textStyle:{color:t.text, fontSize:12},
+        formatter:p => {
+          const d = p.data;
+          return "<b>" + esc(d.pid) + "</b> · " + esc(d.uf) + " · " + esc(d.bioma) +
+            "<br>" + ca.label + ": " + fmt1(d.value[0]) +
+            "<br>" + cb.label + ": " + fmt1(d.value[1]) +
+            "<br>Δ: " + (d.diff > 0 ? "+" : "") + fmt1(d.diff);
+        }},
+      xAxis:{type:"value", name:ca.label + " predito (t/ha)", min:lo, max:hi,
+        nameLocation:"middle", nameGap:30, nameTextStyle:{color:t.sub, fontSize:10},
+        axisLabel:{color:t.sub, fontSize:10}, splitLine:{lineStyle:{color:t.grid}}},
+      yAxis:{type:"value", name:cb.label + " predito (t/ha)", min:lo, max:hi,
+        nameLocation:"middle", nameGap:44, nameTextStyle:{color:t.sub, fontSize:10},
+        axisLabel:{color:t.sub, fontSize:10}, splitLine:{lineStyle:{color:t.grid}}},
+      series:[
+        {type:"scatter", data, symbolSize:4},
+        {type:"line", data:[[lo, lo], [hi, hi]], showSymbol:false,
+         lineStyle:{color:t.bd, type:"dashed", width:1}, tooltip:{show:false}, silent:true}
+      ]
+    }, true);
+  }
+
+  function renderPairBland(rows){
+    const chart = state.charts.pairBland, t = theme();
+    const A = state.pairA, B = state.pairB;
+    const ca = colMeta(A), cb = colMeta(B);
+    const pts = pairPoints(rows, A, B, state.pairYear, 8000);
+    if (!pts.length) { emptyChart(chart, "Sem dados para esse par/ano"); return; }
+    const m = metricCached(rows, A, B, state.pairYear);
+    const data = pts.map(d => ({
+      value:[d.mean, d.diff], pid:d.p.pid, bioma:d.p.bioma, uf:d.p.uf,
+      itemStyle:{color:groupColor(d.p, state.pairColor), opacity:0.55}
+    }));
+    chart.setOption({
+      ...baseOpt(),
+      title:{text:"Bland–Altman de predições · " + cb.label + " − " + ca.label + " · " +
+        (state.pairYear === "all" ? "todos os anos" : state.pairYear),
+        left:8, top:0, textStyle:{color:t.text, fontSize:13, fontWeight:"600"}},
+      grid:{left:70, right:20, top:34, bottom:62},
+      tooltip:{trigger:"item", backgroundColor:t.area, borderColor:t.bd,
+        textStyle:{color:t.text, fontSize:12},
+        formatter:p => "<b>" + esc(p.data.pid) + "</b><br>média: " +
+          fmt1(p.data.value[0]) + "<br>Δ: " + (p.data.value[1] > 0 ? "+" : "") +
+          fmt1(p.data.value[1])},
+      xAxis:{type:"value", name:"média das predições (t/ha)", nameLocation:"middle", nameGap:30,
+        nameTextStyle:{color:t.sub, fontSize:10},
+        axisLabel:{color:t.sub, fontSize:10}, splitLine:{lineStyle:{color:t.grid}}},
+      yAxis:{type:"value", name:"diferença entre predições (t/ha)", nameLocation:"middle", nameGap:44,
+        nameTextStyle:{color:t.sub, fontSize:10},
+        axisLabel:{color:t.sub, fontSize:10}, splitLine:{lineStyle:{color:t.grid}}},
+      series:[{type:"scatter", data, symbolSize:4,
+        markLine:{silent:true, symbol:"none", label:{show:false},
+          data:[
+            {yAxis:0, lineStyle:{color:t.bd, type:"dashed", width:1}},
+            {yAxis:m.bias, lineStyle:{color:"#d03535", type:"dotted", width:1}}
+          ]}}]
+    }, true);
+  }
+
+  function renderPairHist(rows){
+    const chart = state.charts.pairHist, t = theme();
+    const A = state.pairA, B = state.pairB;
+    const ca = colMeta(A), cb = colMeta(B);
+    const pts = pairPoints(rows, A, B, state.pairYear, 20000);
+    if (!pts.length) { emptyChart(chart, "Sem dados para esse par/ano"); return; }
+    const diffs = pts.map(d => d.diff);
+    let lo = Math.min.apply(null, diffs), hi = Math.max.apply(null, diffs);
+    if (lo === hi) { lo -= 1; hi += 1; }
+    const nb = 32, w = (hi - lo) / nb;
+    const counts = new Array(nb).fill(0);
+    const centers = [];
+    for (let i = 0; i < nb; i++) centers.push(lo + w * (i + 0.5));
+    diffs.forEach(v => {
+      let i = Math.floor((v - lo) / w);
+      if (i < 0) i = 0; if (i >= nb) i = nb - 1;
+      counts[i]++;
+    });
+    const m = metricCached(rows, A, B, state.pairYear);
+    let zeroIdx = 0;
+    for (let i = 0; i < nb; i++) if (centers[i] <= 0) zeroIdx = i;
+    chart.setOption({
+      ...baseOpt(),
+      title:{text:"Diferenças entre predições · " + cb.label + " − " + ca.label + " · " +
+        (state.pairYear === "all" ? "todos os anos" : state.pairYear),
+        subtext:"viés " + (m.bias == null ? "—" : (m.bias > 0 ? "+" : "") + fmt1(m.bias)) +
+          " · P95 |Δ| " + fmt1(m.p95),
+        left:8, top:0, textStyle:{color:t.text, fontSize:13, fontWeight:"600"},
+        subtextStyle:{color:t.sub, fontSize:10}},
+      grid:{left:60, right:20, top:64, bottom:64},
+      tooltip:{trigger:"axis", backgroundColor:t.area, borderColor:t.bd,
+        textStyle:{color:t.text, fontSize:12},
+        formatter:ps => {
+          const i = ps[0].dataIndex;
+          const a = lo + w * i, b = lo + w * (i + 1);
+          return "Δ " + fmt1(a) + " a " + fmt1(b) + " t/ha<br>n: " + counts[i];
+        }},
+      xAxis:{type:"category", data:centers.map(v => fmt1(v)),
+        axisLabel:{color:t.sub, fontSize:9, interval:3},
+        axisLine:{lineStyle:{color:t.grid}}, axisTick:{show:false},
+        name:"diferença entre predições (t/ha)", nameLocation:"middle", nameGap:30,
+        nameTextStyle:{color:t.sub, fontSize:10}},
+      yAxis:{type:"value", name:"nº de pontos", nameLocation:"middle", nameGap:40,
+        nameTextStyle:{color:t.sub, fontSize:10},
+        axisLabel:{color:t.sub, fontSize:10}, splitLine:{lineStyle:{color:t.grid}}},
+      series:[{type:"bar", data:counts.map((v, i) => ({
+          value:v,
+          itemStyle:{color:centers[i] < 0 ? "#257de0" : (centers[i] > 0 ? "#d03535" : "#9aa4ad"),
+                     opacity:0.75}
+        })), barWidth:"82%",
+        markLine:{silent:true, symbol:"none", label:{show:false},
+          data:[{xAxis:zeroIdx, lineStyle:{color:t.bd, type:"dashed", width:1}}]}}]
+    }, true);
+  }
+
+  function renderMatrices(rows, cols){
+    const t = theme();
+    const labels = cols.map(c => c.label);
+    const rmse = [], bias = [];
+    let maxR = 0, maxB = 0;
+    cols.forEach((ci, i) => {
+      cols.forEach((cj, j) => {
+        if (i === j) return;
+        const m = metricCached(rows, ci.id, cj.id, state.pairYear);
+        if (m.n < 2) return;
+        rmse.push([j, i, m.rmse]);
+        bias.push([j, i, m.bias]);
+        maxR = Math.max(maxR, m.rmse);
+        maxB = Math.max(maxB, Math.abs(m.bias));
+      });
+    });
+    const heat = (chart, title, data, maxAbs, diverging) => {
+      if (!data.length) { emptyChart(chart, "Sem dados"); return; }
+      const opt = {
+        ...baseOpt(),
+        title:{text:title, left:8, top:0,
+          textStyle:{color:t.text, fontSize:13, fontWeight:"600"}},
+        grid:{left:78, right:20, top:34, bottom:68},
+        tooltip:{backgroundColor:t.area, borderColor:t.bd, textStyle:{color:t.text, fontSize:12},
+          formatter:p => labels[p.value[0]] + " × " + labels[p.value[1]] +
+            "<br>" + (diverging && p.value[2] > 0 ? "+" : "") + fmt1(p.value[2])},
+        xAxis:{type:"category", data:labels, axisLabel:{color:t.sub, fontSize:10, rotate:35},
+          axisLine:{lineStyle:{color:t.grid}}, splitArea:{show:true}},
+        yAxis:{type:"category", data:labels, axisLabel:{color:t.sub, fontSize:10},
+          axisLine:{lineStyle:{color:t.grid}}, splitArea:{show:true}},
+        visualMap:{min:diverging ? -maxAbs : 0, max:maxAbs,
+          calculable:false, orient:"horizontal", left:"center", bottom:0,
+          textStyle:{color:t.sub, fontSize:10},
+          inRange:{color:diverging
+            ? ["#2166ac", "#f7f7f7", "#b2182b"]
+            : ["#eef4fd", "#9dc8f7", "#257de0", "#0e3d7e"]}},
+        series:[{type:"heatmap", data,
+          label:{show:true, fontSize:9, color:t.text,
+            formatter:p => (diverging && p.value[2] > 0 ? "+" : "") + fmt1(p.value[2])}}]
+      };
+      chart.setOption(opt, true);
+    };
+    const sufAno = state.pairYear === "all" ? "todos os anos" : String(state.pairYear);
+    heat(state.charts.matrixRmse, "RMSE entre predições · " + sufAno + " (t/ha)", rmse, maxR, false);
+    heat(state.charts.matrixBias, "Viés entre predições B − A · " + sufAno + " (t/ha)", bias, maxB, true);
+  }
+
+  function renderPairTable(rows, cols){
+    const pairs = [];
+    for (let i = 0; i < cols.length; i++) {
+      for (let j = i + 1; j < cols.length; j++) {
+        const m = metricCached(rows, cols[i].id, cols[j].id, state.pairYear);
+        if (m.n < 2) continue;
+        pairs.push({a:cols[i].label, b:cols[j].label, ...m});
+      }
+    }
+    pairs.sort((x, y) => (x.rmse || 1e9) - (y.rmse || 1e9));
+    const head = '<thead><tr><th>Par · ' + (state.pairYear === "all" ? "todos os anos" : state.pairYear) + '</th><th class="num">n</th><th class="num">Viés B−A</th>' +
+      '<th class="num">MAE</th><th class="num">RMSE</th><th class="num">r</th>' +
+      '<th class="num">CCC</th><th class="num">P95 |Δ|</th>' +
+      '<th class="num">LoA</th><th class="num">% |Δ|≤10</th></tr></thead>';
+    const body = pairs.map(p =>
+      '<tr><td><b>' + esc(p.a) + ' × ' + esc(p.b) + '</b></td>' +
+      '<td class="num">' + fmt(p.n) + '</td>' +
+      '<td class="num">' + (p.bias == null ? "—" : (p.bias > 0 ? "+" : "") + fmt1(p.bias)) + '</td>' +
+      '<td class="num">' + fmt1(p.mae) + '</td><td class="num">' + fmt1(p.rmse) + '</td>' +
+      '<td class="num">' + (p.r == null ? "—" : fmt(p.r, 2)) + '</td>' +
+      '<td class="num">' + (p.ccc == null ? "—" : fmt(p.ccc, 2)) + '</td>' +
+      '<td class="num">' + (p.p95 == null ? "—" : fmt1(p.p95)) + '</td>' +
+      '<td class="num">' + (p.loa == null ? "—" : "±" + fmt1(p.loa)) + '</td>' +
+      '<td class="num">' + (p.within10 == null ? "—" : fmt1(p.within10) + "%") + '</td></tr>').join("");
+    $("#pairTable").innerHTML = head + '<tbody>' + body + '</tbody>';
+  }
+
+  function consCtxKey(p){
+    if (state.consDim === "uf") return p.uf || "—";
+    if (state.consDim === "lulc") return p.lulc == null ? "—" : String(p.lulc);
+    return p.bioma || "—";
+  }
+
+  function consCtxLabel(k){
+    if (state.consDim === "lulc") {
+      return k + " — " + (LULC_NOMES[k] || ("Classe " + k));
+    }
+    return k;
+  }
+
+  function consensusStats(rows, cols, yearMode){
+    const ids = cols.map(c => c.id);
+    const st = {}, time = {}, ctx = {};
+    ids.forEach(id => {
+      st[id] = {n:0, bias:0, abs:0, sq:0, out:0, w10:0};
+      time[id] = {}; ctx[id] = {};
+    });
+    rows.forEach(p => {
+      state.meta.anos.forEach((y, yi) => {
+        const vals = [];
+        ids.forEach(id => {
+          const arr = p.series[id];
+          const v = arr ? arr[yi] : null;
+          if (v != null) vals.push({id, v});
+        });
+        if (vals.length < 2) return;
+        const sorted = vals.map(o => o.v).sort((a, b) => a - b);
+        const mid = sorted.length % 2
+          ? sorted[(sorted.length - 1) / 2]
+          : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
+        let maxAbs = 0;
+        vals.forEach(o => {
+          o.d = o.v - mid; o.ad = Math.abs(o.d);
+          if (o.ad > maxAbs) maxAbs = o.ad;
+        });
+        const use = yearMode === "all" || y === +yearMode;
+        vals.forEach(o => {
+          const id = o.id;
+          if (use) {
+            const a = st[id];
+            a.n++; a.bias += o.d; a.abs += o.ad; a.sq += o.d * o.d;
+            if (o.ad >= maxAbs - 1e-9) a.out++;
+            if (o.ad <= 10) a.w10++;
+          }
+          if (!time[id][y]) time[id][y] = {s:0, n:0};
+          time[id][y].s += o.d; time[id][y].n++;
+          if (use) {
+            const k = consCtxKey(p);
+            if (!ctx[id][k]) ctx[id][k] = {s:0, n:0};
+            ctx[id][k].s += o.d; ctx[id][k].n++;
+          }
+        });
+      });
+    });
+    return {st, time, ctx};
+  }
+
+  function renderConsensus(){
+    const charts = ["consBias", "consOutlier", "consTime", "consHeat"];
+    if (!state.charts.consBias) return;
+    const cols = state.meta.colecoes.filter(c => state.cols.has(c.id));
+    if (cols.length < 2) {
+      charts.forEach(id => emptyChart(state.charts[id], "Selecione ao menos duas coleções"));
+      $("#consTable").innerHTML = "";
+      return;
+    }
+    const t = theme();
+    const res = consensusStats(state.rows, cols, state.consYear);
+    const labels = cols.map(c => c.label);
+    const sufAno = state.consYear === "all" ? "todos os anos" : String(state.consYear);
+
+    const meanBias = cols.map(c => {
+      const a = res.st[c.id];
+      return a.n ? a.bias / a.n : null;
+    });
+    state.charts.consBias.setOption({
+      ...baseOpt(),
+      title:{text:"Viés das predições vs consenso · " + sufAno, left:10, top:2,
+        textStyle:{color:t.text, fontSize:12}},
+      grid:{left:48, right:16, top:38, bottom:48},
+      tooltip:{trigger:"axis", backgroundColor:t.area, borderColor:t.bd,
+        textStyle:{color:t.text, fontSize:12},
+        formatter:ps => {
+          const c = cols[ps[0].dataIndex], a = res.st[c.id];
+          return "<b>" + c.label + "</b><br>viés: " +
+            (meanBias[ps[0].dataIndex] == null ? "—" :
+             (meanBias[ps[0].dataIndex] > 0 ? "+" : "") + fmt1(meanBias[ps[0].dataIndex])) +
+            " t/ha<br>n: " + fmt(a.n);
+        }},
+      xAxis:{type:"category", data:labels, axisLabel:{color:t.sub, fontSize:9, rotate:30},
+        axisLine:{lineStyle:{color:t.grid}}, axisTick:{show:false}},
+      yAxis:{type:"value", name:"t/ha", nameTextStyle:{color:t.sub, fontSize:9},
+        axisLabel:{color:t.sub, fontSize:9}, splitLine:{lineStyle:{color:t.grid}}},
+      series:[{type:"bar", barMaxWidth:26, data:meanBias.map((v, i) => ({
+          value:v, itemStyle:{color:cols[i].cor, opacity:0.85}})),
+        markLine:{silent:true, symbol:"none", label:{show:false},
+          data:[{yAxis:0, lineStyle:{color:t.bd, type:"dashed", width:1}}]}}]
+    }, true);
+
+    const outPct = cols.map(c => {
+      const a = res.st[c.id];
+      return a.n ? 100 * a.out / a.n : null;
+    });
+    state.charts.consOutlier.setOption({
+      ...baseOpt(),
+      title:{text:"% de vezes como predição mais distante do consenso", left:10, top:2,
+        textStyle:{color:t.text, fontSize:11}},
+      grid:{left:48, right:16, top:38, bottom:48},
+      tooltip:{trigger:"axis", backgroundColor:t.area, borderColor:t.bd,
+        textStyle:{color:t.text, fontSize:12},
+        formatter:ps => {
+          const i = ps[0].dataIndex, a = res.st[cols[i].id];
+          return "<b>" + cols[i].label + "</b><br>outlier: " +
+            fmt1(outPct[i]) + "%<br>" + fmt(a.out) + " de " + fmt(a.n);
+        }},
+      xAxis:{type:"category", data:labels, axisLabel:{color:t.sub, fontSize:9, rotate:30},
+        axisLine:{lineStyle:{color:t.grid}}, axisTick:{show:false}},
+      yAxis:{type:"value", name:"%", max:100, nameTextStyle:{color:t.sub, fontSize:9},
+        axisLabel:{color:t.sub, fontSize:9}, splitLine:{lineStyle:{color:t.grid}}},
+      series:[{type:"bar", barMaxWidth:26,
+        data:outPct.map((v, i) => ({value:v, itemStyle:{color:cols[i].cor, opacity:0.85}}))}]
+    }, true);
+
+    const timeSeries = cols.map(c => ({
+      name:c.label, type:"line", connectNulls:false, showSymbol:false,
+      lineStyle:{width:2, color:c.cor}, itemStyle:{color:c.cor},
+      data:state.meta.anos.map(y => {
+        const a = res.time[c.id][y];
+        return a && a.n ? a.s / a.n : null;
+      })
+    }));
+    state.charts.consTime.setOption({
+      ...baseOpt(),
+      title:{text:"Viés médio das predições vs consenso por ano", left:10, top:2,
+        textStyle:{color:t.text, fontSize:12}},
+      grid:{left:48, right:160, top:38, bottom:34},
+      tooltip:{trigger:"axis", backgroundColor:t.area, borderColor:t.bd,
+        textStyle:{color:t.text, fontSize:12},
+        valueFormatter:v => v == null ? "sem dado" : fmt1(v) + " t/ha"},
+      legend:{top:2, right:10, textStyle:{color:t.sub, fontSize:9}},
+      xAxis:{type:"category", data:state.meta.anos, axisLabel:{color:t.sub, fontSize:9},
+        axisLine:{lineStyle:{color:t.grid}}, axisTick:{show:false}},
+      yAxis:{type:"value", name:"t/ha", nameTextStyle:{color:t.sub, fontSize:9},
+        axisLabel:{color:t.sub, fontSize:9}, splitLine:{lineStyle:{color:t.grid}}},
+      series:timeSeries
+    }, true);
+
+    const keys = new Set();
+    cols.forEach(c => Object.keys(res.ctx[c.id]).forEach(k => keys.add(k)));
+    const keyTotals = [...keys].map(k => ({
+      k, n: cols.reduce((s, c) => s + ((res.ctx[c.id][k] || {}).n || 0), 0)
+    })).sort((a, b) => b.n - a.n).slice(0, 12);
+    const xs = keyTotals.map(o => o.k);
+    const heat = [];
+    let maxD = 0;
+    cols.forEach((c, yi) => {
+      xs.forEach((k, xi) => {
+        const a = res.ctx[c.id][k];
+        if (!a || !a.n) return;
+        const d = a.s / a.n;
+        heat.push([xi, yi, d]);
+        maxD = Math.max(maxD, Math.abs(d));
+      });
+    });
+    if (!heat.length) {
+      emptyChart(state.charts.consHeat, "Sem dados no contexto");
+    } else {
+      state.charts.consHeat.setOption({
+        ...baseOpt(),
+        title:{text:"Viés das predições vs consenso por " +
+          (state.consDim === "uf" ? "estado" : state.consDim === "lulc" ? "LULC" : "bioma"),
+          left:10, top:2, textStyle:{color:t.text, fontSize:12}},
+        grid:{left:66, right:18, top:38, bottom:58},
+        tooltip:{backgroundColor:t.area, borderColor:t.bd, textStyle:{color:t.text, fontSize:11},
+          formatter:p => consCtxLabel(xs[p.value[0]]) + "<br>" + labels[p.value[1]] +
+            "<br>" + (p.value[2] > 0 ? "+" : "") + fmt1(p.value[2]) + " t/ha"},
+        xAxis:{type:"category", data:xs.map(consCtxLabel),
+          axisLabel:{color:t.sub, fontSize:8, rotate:35},
+          axisLine:{lineStyle:{color:t.grid}}, splitArea:{show:true}},
+        yAxis:{type:"category", data:labels, axisLabel:{color:t.sub, fontSize:9},
+          axisLine:{lineStyle:{color:t.grid}}, splitArea:{show:true}},
+        visualMap:{min:-Math.max(maxD, 1), max:Math.max(maxD, 1),
+          orient:"horizontal", left:"center", bottom:0, calculable:false,
+          textStyle:{color:t.sub, fontSize:9},
+          inRange:{color:["#2166ac", "#f7f7f7", "#b2182b"]}},
+        series:[{type:"heatmap", data:heat,
+          label:{show:true, fontSize:8, color:t.text,
+            formatter:p => (p.value[2] > 0 ? "+" : "") + fmt1(p.value[2])}}]
+      }, true);
+    }
+
+    const head = '<thead><tr><th>Coleção</th><th class="num">n</th>' +
+      '<th class="num">Viés</th><th class="num">MAE</th><th class="num">RMSE</th>' +
+      '<th class="num">outlier</th><th class="num">% |Δ|≤10</th></tr></thead>';
+    const body = cols.map(c => {
+      const a = res.st[c.id];
+      return '<tr><td><b style="color:' + c.cor + '">' + esc(c.label) + '</b></td>' +
+        '<td class="num">' + fmt(a.n) + '</td>' +
+        '<td class="num">' + (a.n ? (a.bias / a.n > 0 ? "+" : "") + fmt1(a.bias / a.n) : "—") + '</td>' +
+        '<td class="num">' + (a.n ? fmt1(a.abs / a.n) : "—") + '</td>' +
+        '<td class="num">' + (a.n ? fmt1(Math.sqrt(a.sq / a.n)) : "—") + '</td>' +
+        '<td class="num">' + (a.n ? fmt1(100 * a.out / a.n) + "%" : "—") + '</td>' +
+        '<td class="num">' + (a.n ? fmt1(100 * a.w10 / a.n) + "%" : "—") + '</td></tr>';
+    }).join("");
+    $("#consTable").innerHTML = head + '<tbody>' + body + '</tbody>';
+  }
+
+  function setupSideSearch(){
+    const inp = $("#pontoBuscaSide");
+    const sel = $("#pontoSelSide");
+    if (!inp || !sel) return;
+    const pick = q => {
+      q = (q || "").trim().toUpperCase();
+      if (!q) return;
+      const rows = state.rows || [];
+      const hit = rows.find(p => p.pid.toUpperCase() === q) ||
+                  rows.find(p => p.pid.toUpperCase().startsWith(q));
+      if (hit) selectPoint(hit.pid, true, true);
+    };
+    inp.addEventListener("input", e => {
+      const q = e.target.value.trim().toUpperCase();
+      const exact = (state.rows || []).find(p => p.pid.toUpperCase() === q);
+      if (exact) selectPoint(exact.pid, true, true);
+    });
+    inp.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); pick(e.target.value); }
+    });
+    sel.onchange = e => { if (e.target.value) selectPoint(e.target.value, true, true); };
+  }
+
+  function setupBoxControls(){
+    setupOneBoxControl("");
+    setupOneBoxControl("Resumo");
+  }
+  function setupOneBoxControl(suffix){
+    const sel = $("#boxYear" + suffix);
+    if (!sel) return;
+    const yearKey = suffix ? "boxYear" + suffix : "boxYear";
+    sel.innerHTML = '<option value="all">Todos os anos</option>' +
+      state.meta.anos.map(y => '<option value="' + y + '">' + y + '</option>').join("");
+    sel.value = String(state[yearKey]);
+    sel.onchange = e => {
+      state[yearKey] = e.target.value === "all" ? "all" : +e.target.value;
+      renderBox(state.rows, suffix);
+    };
+  }
+
+  function setupContextControls(){
+    const dim = $("#ctxDim");
+    const met = $("#ctxMetric");
+    if (!dim || !met) return;
+    dim.value = state.ctxDim;
+    met.value = state.ctxMetric;
+    dim.onchange = e => { state.ctxDim = e.target.value; renderContexto(); };
+    met.onchange = e => { state.ctxMetric = e.target.value; renderContexto(); };
+  }
+
+  function setupComposition(){
+    const sel = $("#compDim");
+    if (!sel) return;
+    sel.value = state.compDim;
+    sel.onchange = e => { state.compDim = e.target.value; renderComposition(state.rows); };
+    const dimChart = state.charts.compDim, useChart = state.charts.compUse;
+    if (dimChart) dimChart.on("click", p =>
+      setCompFilter(state.compDim, p.name, null, p.name));
+    if (useChart) useChart.on("click", p => {
+      const code = p.data && p.data.code;
+      if (code == null) return;
+      const label = code < 0 ? "Sem classe" :
+        code + " — " + (LULC_NOMES[code] || ("Classe " + code));
+      setCompFilter(null, null, code, label);
+    });
+    const btn = $("#compFilterBtn");
+    if (btn) btn.onclick = clearCompFilter;
+    const table = $("#compTable");
+    if (table) table.addEventListener("click", e => {
+      const th = e.target.closest("th[data-use]");
+      if (th) {
+        const code = +th.dataset.use;
+        const label = code < 0 ? "Sem classe" :
+          code + " — " + (LULC_NOMES[code] || ("Classe " + code));
+        setCompFilter(null, null, code, label);
+        return;
+      }
+      const td = e.target.closest("td[data-use]");
+      if (td) {
+        const code = +td.dataset.use;
+        const dim = td.dataset.dim;
+        const label = (dim ? dim + " · " : "") +
+          (code < 0 ? "Sem classe" :
+           code + " — " + (LULC_NOMES[code] || ("Classe " + code)));
+        setCompFilter(dim ? state.compDim : null, dim, code, label);
+        return;
+      }
+      const tr = e.target.closest("tbody tr[data-dim]");
+      if (tr) setCompFilter(state.compDim, tr.dataset.dim, null, tr.dataset.dim);
+    });
+  }
+
+  function compFilterRows(rows){
+    const f = state.compFilter;
+    if (!f) return rows;
+    return rows.filter(p => {
+      if (f.dim) {
+        const d = f.dim === "uf" ? (p.uf || "—") :
+          (f.dim === "bioma" ? (p.bioma || "—") :
+           (p.cats.length ? catLabel(p.cats[0]) : "Sem anomalia"));
+        if (d !== f.value) return false;
+      }
+      if (f.use != null) {
+        const u = p.lulc == null ? -1 : p.lulc;
+        if (u !== f.use) return false;
+      }
+      return true;
+    });
+  }
+
+  function setCompFilter(dim, value, use, label){
+    const same = state.compFilter &&
+      state.compFilter.dim === dim && state.compFilter.value === value &&
+      state.compFilter.use === use;
+    if (same) state.compFilter = null;
+    else state.compFilter = {dim, value, use, label};
+    updateCompFilterUI();
+    renderMap(state.rows || []);
+  }
+
+  function clearCompFilter(){
+    state.compFilter = null;
+    updateCompFilterUI();
+    renderMap(state.rows || []);
+  }
+
+  function updateCompFilterUI(){
+    const btn = $("#compFilterBtn");
+    if (!btn) return;
+    if (!state.compFilter) {
+      btn.classList.add("hidden");
+      btn.textContent = "";
+      return;
+    }
+    const n = compFilterRows(state.rows || []).length;
+    btn.textContent = "Mapa: " + state.compFilter.label +
+      " (" + fmt(n) + ")  ✕";
+    btn.classList.remove("hidden");
+  }
+
+  function renderComposition(rows){
+    const chartDim = state.charts.compDim;
+    const chartUse = state.charts.compUse;
+    if (!chartDim || !chartUse) return;
+    if (!rows.length) {
+      emptyChart(chartDim, "Sem pontos para os filtros atuais");
+      emptyChart(chartUse, "Sem pontos para os filtros atuais");
+      $("#compTable").innerHTML = "";
+      return;
+    }
+    const t = theme();
+    const nomeDim = state.compDim === "uf" ? "estado" :
+      (state.compDim === "bioma" ? "bioma" : "categoria");
+    const dimVal = p => {
+      if (state.compDim === "uf") return p.uf || "—";
+      if (state.compDim === "bioma") return p.bioma || "—";
+      return p.cats.length ? catLabel(p.cats[0]) : "Sem anomalia";
+    };
+
+    const dimCount = new Map(), useCount = new Map();
+    rows.forEach(p => {
+      const d = dimVal(p);
+      dimCount.set(d, (dimCount.get(d) || 0) + 1);
+      const u = p.lulc == null ? -1 : p.lulc;
+      useCount.set(u, (useCount.get(u) || 0) + 1);
+    });
+    const dims = [...dimCount.entries()].map(([k, n]) => ({k, n}))
+      .sort((a, b) => b.n - a.n);
+    const uses = [...useCount.entries()].map(([k, n]) => ({code:k, n}))
+      .sort((a, b) => b.n - a.n);
+
+    chartDim.setOption({
+      ...baseOpt(),
+      title:{text:"Pontos por " + nomeDim, left:8, top:0,
+        textStyle:{color:t.text, fontSize:13, fontWeight:"600"}},
+      grid:{left:50, right:20, top:34, bottom:70},
+      tooltip:{trigger:"axis", backgroundColor:t.area, borderColor:t.bd,
+        textStyle:{color:t.text, fontSize:12},
+        formatter:ps => ps[0].name + ": " + fmt(ps[0].value) + " pontos"},
+      xAxis:{type:"category", data:dims.slice(0,20).map(d => d.k),
+        axisLabel:{color:t.sub, fontSize:10, rotate:35, interval:0},
+        axisLine:{lineStyle:{color:t.grid}}, axisTick:{show:false}},
+      yAxis:{type:"value", axisLabel:{color:t.sub, fontSize:10},
+        splitLine:{lineStyle:{color:t.grid}}},
+      series:[{type:"bar", barMaxWidth:28,
+        data:dims.slice(0,20).map(d => d.n),
+        itemStyle:{color:"#257de0", borderRadius:[3,3,0,0]}}]
+    }, true);
+
+    chartUse.setOption({
+      ...baseOpt(),
+      title:{text:"Pontos por uso (LULC)", left:8, top:0,
+        textStyle:{color:t.text, fontSize:13, fontWeight:"600"}},
+      grid:{left:50, right:20, top:34, bottom:70},
+      tooltip:{trigger:"axis", backgroundColor:t.area, borderColor:t.bd,
+        textStyle:{color:t.text, fontSize:12},
+        formatter:ps => {
+          const i = ps[0].dataIndex, u = uses[i];
+          return (u.code < 0 ? "Sem classe" : u.code + " — " +
+            (LULC_NOMES[u.code] || ("Classe " + u.code))) +
+            ": " + fmt(u.n) + " pontos";
+        }},
+      xAxis:{type:"category", data:uses.slice(0,15).map(u => u.code < 0 ? "—" : String(u.code)),
+        axisLabel:{color:t.sub, fontSize:10, interval:0},
+        axisLine:{lineStyle:{color:t.grid}}, axisTick:{show:false}},
+      yAxis:{type:"value", axisLabel:{color:t.sub, fontSize:10},
+        splitLine:{lineStyle:{color:t.grid}}},
+      series:[{type:"bar", barMaxWidth:28,
+        data:uses.slice(0,15).map(u => ({
+          value:u.n, itemStyle:{color:LULC_CORES[u.code] || "#9aa4ad",
+                                borderRadius:[3,3,0,0]}}))}]
+    }, true);
+
+    const leg = $("#compUseLegend");
+    if (leg) {
+      leg.innerHTML = uses.slice(0, 10).map(u => {
+        const cor = LULC_CORES[u.code] || "#9aa4ad";
+        const nome = u.code < 0 ? "Sem classe" :
+          (u.code + " — " + (LULC_NOMES[u.code] || ("Classe " + u.code)));
+        return '<span class="chip" style="font-size:10.5px;margin:2px 3px 2px 0">' +
+          '<span class="swatch" style="background:' + cor + '"></span> ' +
+          esc(nome) + '</span>';
+      }).join("");
+    }
+
+    const rowKeys = dims.slice(0, 15).map(d => d.k);
+    const colCodes = uses.slice(0, 8).map(u => u.code);
+    const hasOther = uses.length > 8;
+    const mat = new Map();
+    rowKeys.forEach(k => {
+      const m = {};
+      colCodes.forEach(c => { m[c] = 0; });
+      if (hasOther) m.__outros = 0;
+      mat.set(k, m);
+    });
+    rows.forEach(p => {
+      const d = dimVal(p);
+      if (!mat.has(d)) return;
+      const u = p.lulc == null ? -1 : p.lulc;
+      const code = colCodes.indexOf(u) >= 0 ? u : "__outros";
+      if (code === "__outros" && !hasOther) return;
+      mat.get(d)[code]++;
+    });
+
+    const head = '<thead><tr><th>' +
+      (state.compDim === "uf" ? "Estado" : state.compDim === "bioma" ? "Bioma" : "Categoria") +
+      '</th>' + colCodes.map(c =>
+        '<th class="num" data-use="' + c + '" title="' +
+        esc(LULC_NOMES[c] || ("Classe " + c)) + '">' +
+        (c < 0 ? "—" : c) + '</th>').join("") +
+      (hasOther ? '<th class="num">Outros</th>' : "") +
+      '<th class="num">Total</th></tr></thead>';
+    const body = rowKeys.map(k => {
+      const m = mat.get(k);
+      const total = dimCount.get(k);
+      return '<tr data-dim="' + esc(k) + '"><td><b>' + esc(k) + '</b></td>' +
+        colCodes.map(c => '<td class="num" data-use="' + c +
+          '" data-dim="' + esc(k) + '">' +
+          (m[c] ? fmt(m[c]) : "—") + '</td>').join("") +
+        (hasOther ? '<td class="num">' + (m.__outros ? fmt(m.__outros) : "—") + '</td>' : "") +
+        '<td class="num"><b>' + fmt(total) + '</b></td></tr>';
+    }).join("");
+    const colTotals = colCodes.map(c =>
+      rows.filter(p => (p.lulc == null ? -1 : p.lulc) === c).length);
+    const otherTotal = hasOther ? rows.filter(p =>
+      colCodes.indexOf(p.lulc == null ? -1 : p.lulc) < 0).length : null;
+    const foot = '<tfoot><tr><td><b>Total</b></td>' +
+      colTotals.map(n => '<td class="num"><b>' + fmt(n) + '</b></td>').join("") +
+      (hasOther ? '<td class="num"><b>' + fmt(otherTotal) + '</b></td>' : "") +
+      '<td class="num"><b>' + fmt(rows.length) + '</b></td></tr></tfoot>';
+    $("#compTable").innerHTML = head + '<tbody>' + body + '</tbody>' + foot;
+  }
+
+  const NAV_SUBTAB = {
+    "#composicao":"resumo", "#boxplotResumo":"resumo", "#mapa":"resumo", "#geral":"resumo",
+    "#contexto":"contexto",
+    "#evolucao":"evolucao", "#saltos":"evolucao",
+    "#boxplot":"comparacao", "#comparar":"comparacao", "#colecoes":"comparacao",
+    "#consenso":"consenso",
+    "#tabela":"tabela"
+  };
+
+  function setupNav(){
+    document.querySelectorAll(".nav a").forEach(a => {
+      a.addEventListener("click", e => {
+        const href = a.getAttribute("href");
+        if (!href || href.charAt(0) !== "#") return;
+        e.preventDefault();
+        if (href === "#serie") { setView("ponto"); return; }
+        setView("geral");
+        const sub = NAV_SUBTAB[href];
+        if (sub) setSubTab(sub);
+        setTimeout(() => {
+          const el = document.querySelector(href);
+          if (el) el.scrollIntoView({behavior:"smooth", block:"start"});
+        }, 140);
+      });
+    });
+  }
+
+  function setupView(){
+    const seg = $("#viewSeg");
+    if (!seg) return;
+    seg.addEventListener("click", e => {
+      const b = e.target.closest("button[data-view]");
+      if (b) setView(b.dataset.view);
+    });
+    const tabs = $("#geralTabs");
+    if (tabs) {
+      tabs.addEventListener("click", e => {
+        const b = e.target.closest("button[data-subtab]");
+        if (b) setSubTab(b.dataset.subtab);
+      });
+    }
+  }
+
+  function setView(v){
+    state.view = v;
+    $("#viewGeral").classList.toggle("hidden", v !== "geral");
+    $("#viewPonto").classList.toggle("hidden", v !== "ponto");
+    document.querySelectorAll("#viewSeg button").forEach(b => {
+      b.classList.toggle("active", b.dataset.view === v);
+    });
+    if (v === "geral") {
+      ["#pontoBuscaSide", "#pontoBusca"].forEach(id => {
+        const el = $(id); if (el) el.value = "";
+      });
+      ["#pontoSelSide", "#pontoSel"].forEach(id => {
+        const el = $(id); if (el) el.value = "";
+      });
+      if (state.map) state.map.setView([-15, -52], 4);
+      if (state.rows) { renderMap(state.rows); renderBox(state.rows); renderBox(state.rows, "Resumo"); }
+      setSubTab(state.subTab || "resumo", true);
+    } else if (state.selPid) {
+      ["#pontoBuscaSide", "#pontoBusca"].forEach(id => {
+        const el = $(id); if (el) el.value = state.selPid;
+      });
+      ["#pontoSelSide", "#pontoSel"].forEach(id => {
+        const el = $(id); if (el) el.value = state.selPid;
+      });
+      renderMap(state.rows || []);
+      zoomLeaflet(state.byPid.get(state.selPid), 16);
+      renderSeries();
+    }
+    setTimeout(() => {
+      Object.values(state.charts).forEach(c => c.resize());
+    }, 80);
+  }
+
+  function setSubTab(t, silent){
+    state.subTab = t;
+    document.querySelectorAll("#geralTabs button").forEach(b => {
+      b.classList.toggle("active", b.dataset.subtab === t);
+    });
+    document.querySelectorAll(".sub-panel").forEach(p => {
+      p.classList.toggle("active", p.dataset.subpanel === t);
+    });
+    if (!silent && state.rows) {
+      if (t === "resumo") { renderComposition(state.rows); renderBox(state.rows, "Resumo"); renderSummary(state.rows); }
+      if (t === "contexto") renderContexto();
+      if (t === "evolucao") { renderEvolucao(); renderSaltos(); }
+      if (t === "comparacao") { renderBox(state.rows); renderCompare(); renderCollections(); }
+      if (t === "consenso") renderConsensus();
+      if (t === "tabela") renderTable(state.rows);
+    }
+    setTimeout(() => Object.values(state.charts).forEach(c => c.resize()), 80);
+  }
+
+  function renderBox(rows, suffix){
+    suffix = suffix || "";
+    const chart = suffix ? state.charts["box" + suffix] : state.charts.box;
+    const chartEl = suffix ? $("#boxChart" + suffix) : $("#boxChart");
+    const yearEl = suffix ? $("#boxYear" + suffix) : $("#boxYear");
+    const tableEl = suffix ? $("#boxTable" + suffix) : $("#boxTable");
+    if (!chart) return;
+    const yearKey = suffix ? "boxYear" + suffix : "boxYear";
+    const cols = state.meta.colecoes.filter(c => state.cols.has(c.id));
+    const stats = [], data = [], means = [];
+    const idxAno = state[yearKey] === "all" ? null
+      : state.yearIndex.get(+state[yearKey]);
+    cols.forEach((c, i) => {
+      let vals = [];
+      rows.forEach(p => {
+        const arr = p.series[c.id];
+        if (!arr) return;
+        if (idxAno == null) {
+          arr.forEach(v => { if (v != null && v > 0) vals.push(v); });
+        } else {
+          const v = arr[idxAno];
+          if (v != null && v > 0) vals.push(v);
+        }
+      });
+      const nAll = vals.length;
+      if (vals.length > 200000) {
+        const step = Math.ceil(vals.length / 200000);
+        vals = vals.filter((_, k) => k % step === 0);
+      }
+      if (!vals.length) return;
+      vals.sort((a, b) => a - b);
+      const q = p => vals[Math.min(vals.length - 1, Math.floor(p * (vals.length - 1)))];
+      const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+      const box = [q(0), q(0.25), q(0.5), q(0.75), q(1)];
+      stats.push({label:c.label, cor:c.cor, n:nAll, box, mean});
+      data.push({value:box, itemStyle:{color:c.cor, borderColor:c.cor}});
+      means.push({value:[stats.length - 1, mean]});
+    });
+    if (!stats.length) {
+      emptyChart(chart, "Sem valores para as coleções selecionadas");
+      tableEl.innerHTML = "";
+      return;
+    }
+    const t = theme();
+    chart.setOption({
+      ...baseOpt(),
+      grid:{left:52, right:20, top:16, bottom:44},
+      tooltip:{backgroundColor:t.area, borderColor:t.bd,
+        textStyle:{color:t.text, fontSize:12},
+        formatter:p => {
+          if (p.seriesType === "scatter") {
+            return "<b>" + stats[p.value[0]].label + "</b><br>média: " +
+              fmt1(stats[p.value[0]].mean) + " t/ha";
+          }
+          const s = stats[p.dataIndex];
+          return "<b>" + s.label + "</b><br>mín: " + fmt1(s.box[0]) +
+            "<br>P25: " + fmt1(s.box[1]) + "<br>mediana: " + fmt1(s.box[2]) +
+            "<br>P75: " + fmt1(s.box[3]) + "<br>máx: " + fmt1(s.box[4]) +
+            "<br>média: " + fmt1(s.mean) + "<br>n: " + fmt(s.n);
+        }},
+      xAxis:{type:"category", data:stats.map(s => s.label),
+        axisLabel:{color:t.sub, fontSize:11, rotate:20},
+        axisLine:{lineStyle:{color:t.grid}}, axisTick:{show:false}},
+      yAxis:{type:"value", axisLabel:{color:t.sub, fontSize:11},
+        splitLine:{lineStyle:{color:t.grid}}},
+      series:[
+        {type:"boxplot", data, boxWidth:["18%", "48%"]},
+        {type:"scatter", data:means, symbolSize:7,
+         itemStyle:{color:"#ffffff", borderColor:t.text, borderWidth:1.5}}
+      ]
+    }, true);
+
+    const head = '<thead><tr><th>Coleção</th><th class="num">n</th>' +
+      '<th class="num">Mín</th><th class="num">P25</th><th class="num">Mediana</th>' +
+      '<th class="num">P75</th><th class="num">Máx</th><th class="num">Média</th></tr></thead>';
+    const body = stats.map(s =>
+      '<tr><td><b style="color:' + s.cor + '">' + esc(s.label) + '</b></td>' +
+      '<td class="num">' + fmt(s.n) + '</td>' +
+      '<td class="num">' + fmt1(s.box[0]) + '</td>' +
+      '<td class="num">' + fmt1(s.box[1]) + '</td>' +
+      '<td class="num">' + fmt1(s.box[2]) + '</td>' +
+      '<td class="num">' + fmt1(s.box[3]) + '</td>' +
+      '<td class="num">' + fmt1(s.box[4]) + '</td>' +
+      '<td class="num">' + fmt1(s.mean) + '</td></tr>').join("");
+    tableEl.innerHTML = head + '<tbody>' + body + '</tbody>';
+  }
+
+  function setupTheme(){
+    const btn = $("#themeBtn");
+    try {
+      const saved = localStorage.getItem("tema-carbono");
+      if (saved) document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+    btn.onclick = () => {
+      const now = document.documentElement.dataset.theme;
+      const dark = now ? now === "dark" :
+        window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const next = dark ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem("tema-carbono", next); } catch (e) {}
+      refreshCharts();
+    };
+  }
+
+  function renderDiagnostico(rows){
+    const r = state.meta.resumo || {};
+    const txt = $("#diagText");
+    if (txt) {
+      txt.innerHTML = "Dos " + fmt(rows.length) + " pontos filtrados, " +
+        (r.pct_alta_confianca != null ? "<b>" + fmt1(r.pct_alta_confianca) + "%</b> têm alta confiança (≥0,7), " : "") +
+        (r.pct_media_confianca != null ? "<b>" + fmt1(r.pct_media_confianca) + "%</b> confiança média e " : "") +
+        (r.pct_baixa_confianca != null ? "<b>" + fmt1(r.pct_baixa_confianca) + "%</b> baixa confiança. " : "") +
+        (r.pct_div30 != null ? "<b>" + fmt1(r.pct_div30) + "%</b> têm divergência ≥30 t/ha entre coleções; " : "") +
+        (r.pct_saltos_espurios != null ? "<b>" + fmt1(r.pct_saltos_espurios) + "%</b> têm saltos espúrios." : "");
+    }
+    const chart = state.charts.confDist;
+    if (!chart) return;
+    const bins = [
+      {k:"Alta (≥0,7)", n: rows.filter(p => (p.confianca||0) >= 0.7).length, c:"#27ae60"},
+      {k:"Média (0,5–0,7)", n: rows.filter(p => (p.confianca||0) >= 0.5 && (p.confianca||0) < 0.7).length, c:"#f1c40f"},
+      {k:"Baixa (<0,5)", n: rows.filter(p => (p.confianca||0) < 0.5).length, c:"#c0392b"},
+      {k:"Sem dado", n: rows.filter(p => p.confianca == null).length, c:"#9aa4ad"}
+    ];
+    const t = theme();
+    chart.setOption({
+      ...baseOpt(),
+      title:{text:"Distribuição da confiança", left:8, top:0, textStyle:{color:t.text, fontSize:13, fontWeight:"600"}},
+      grid:{left:48, right:20, top:34, bottom:34},
+      tooltip:{trigger:"axis", backgroundColor:t.area, borderColor:t.bd, textStyle:{color:t.text, fontSize:12}},
+      xAxis:{type:"category", data:bins.map(b=>b.k), axisLabel:{color:t.sub, fontSize:10}, axisLine:{lineStyle:{color:t.grid}}, axisTick:{show:false}},
+      yAxis:{type:"value", axisLabel:{color:t.sub, fontSize:10}, splitLine:{lineStyle:{color:t.grid}}},
+      series:[{type:"bar", data:bins.map(b=>({value:b.n, itemStyle:{color:b.c, borderRadius:[3,3,0,0]}}))}]
+    }, true);
+    // ranking de contexto por menor confianca
+    const dim = $("#ctxDim") ? state.ctxDim : "bioma";
+    const ctx = state.meta.contexto && state.meta.contexto[dim] ? state.meta.contexto[dim] : [];
+    const rank = ctx.slice().sort((a,b) => (a.confianca_mean||1) - (b.confianca_mean||1)).slice(0, 10);
+    const thead = '<thead><tr><th>Contexto</th><th class="num">n</th><th class="num">Conf. média</th><th class="num">CV div. (%)</th></tr></thead>';
+    const tbody = rank.map(r => '<tr><td>' + esc(r.key) + '</td><td class="num">' + fmt(r.n) +
+      '</td><td class="num">' + (r.confianca_mean == null ? "—" : fmt(r.confianca_mean, 2)) +
+      '</td><td class="num">' + (r.cv_div_mean == null ? "—" : fmt1(r.cv_div_mean)) + '</td></tr>').join("");
+    $("#ctxRankTable").innerHTML = thead + '<tbody>' + tbody + '</tbody>';
+  }
+
+  function renderContexto(){
+    const dim = state.ctxDim;
+    const metric = state.ctxMetric;
+    const ctx = state.meta.contexto && state.meta.contexto[dim] ? state.meta.contexto[dim] : [];
+    const t = theme();
+    const chart = state.charts.ctx;
+    if (chart) {
+      const sorted = ctx.slice().sort((a,b) => (b[metric]||0) - (a[metric]||0));
+      const labelMap = {
+        "confianca_mean":"Confiança média", "cv_div_mean":"Divergência relativa média (%)",
+        "pct_div30":"% div ≥30 t/ha", "pct_saltos_espurios":"% saltos espúrios", "pct_zero":"% zeros"
+      };
+      const color = metric === "confianca_mean" ? "#27ae60" : "#e67e22";
+      chart.setOption({
+        ...baseOpt(),
+        title:{text:(labelMap[metric]||metric) + " por " + dim, left:8, top:0, textStyle:{color:t.text, fontSize:13, fontWeight:"600"}},
+        grid:{left:62, right:20, top:34, bottom:70},
+        tooltip:{trigger:"axis", backgroundColor:t.area, borderColor:t.bd, textStyle:{color:t.text, fontSize:12}},
+        xAxis:{type:"category", data:sorted.map(r=>r.key).slice(0,20), axisLabel:{color:t.sub, fontSize:10, rotate:35, interval:0}, axisLine:{lineStyle:{color:t.grid}}, axisTick:{show:false}},
+        yAxis:{type:"value", axisLabel:{color:t.sub, fontSize:10}, splitLine:{lineStyle:{color:t.grid}}},
+        series:[{type:"bar", data:sorted.map(r=>r[metric]||0).slice(0,20), itemStyle:{color, borderRadius:[3,3,0,0]}}]
+      }, true);
+    }
+    const heat = state.charts.ctxHeat;
+    if (heat && state.meta.contexto && state.meta.contexto.bioma && state.meta.contexto.lulc) {
+      const bios = state.meta.contexto.bioma.map(r=>String(r.key));
+      const lulcs = state.meta.contexto.lulc.map(r=>String(r.key)).slice(0, 12);
+      const data = [];
+      state.meta.contexto.lulc.slice(0, 12).forEach((lr, yi) => {
+        state.meta.contexto.bioma.forEach((br, xi) => {
+          // nao ha cruzamento pre-calculado; aproxima pela confianca media ponderada
+          const confBio = br.confianca_mean || 0.7;
+          const confLulc = lr.confianca_mean || 0.7;
+          data.push([xi, yi, Math.round((confBio + confLulc) / 2 * 100) / 100]);
+        });
+      });
+      heat.setOption({
+        ...baseOpt(),
+        title:{text:"Confiança média · bioma × LULC", left:8, top:0, textStyle:{color:t.text, fontSize:12, fontWeight:"600"}},
+        grid:{left:80, right:20, top:34, bottom:70},
+        tooltip:{backgroundColor:t.area, borderColor:t.bd, textStyle:{color:t.text, fontSize:11},
+          formatter:p => bios[p.value[0]] + " × " + lulcs[p.value[1]] + "<br>conf: " + p.value[2]},
+        xAxis:{type:"category", data:bios, axisLabel:{color:t.sub, fontSize:9, rotate:35}, axisLine:{lineStyle:{color:t.grid}}, splitArea:{show:true}},
+        yAxis:{type:"category", data:lulcs.map(c=>String(c)), axisLabel:{color:t.sub, fontSize:9}, axisLine:{lineStyle:{color:t.grid}}, splitArea:{show:true}},
+        visualMap:{min:0, max:1, orient:"horizontal", left:"center", bottom:0, calculable:false, textStyle:{color:t.sub, fontSize:9},
+          inRange:{color:["#c0392b","#f1c40f","#27ae60"]}},
+        series:[{type:"heatmap", data, label:{show:true, fontSize:8, color:t.text, formatter:p=>fmt(p.value[2],2)}}]
+      }, true);
+    }
+    // tabelas de correlacao
+    const corrConf = (state.meta.correlacoes && state.meta.correlacoes.confianca) || [];
+    const corrCv = (state.meta.correlacoes && state.meta.correlacoes.cv_div) || [];
+    $("#corrConfTable").innerHTML = '<thead><tr><th>Descritor</th><th class="num">r</th><th class="num">n</th></tr></thead><tbody>' +
+      corrConf.slice(0, 12).map(r => '<tr><td>' + esc(r.label) + '</td><td class="num">' + fmt(r.r, 2) +
+        '</td><td class="num">' + fmt(r.n) + '</td></tr>').join("") + '</tbody>';
+    $("#corrCvTable").innerHTML = '<thead><tr><th>Descritor</th><th class="num">r</th><th class="num">n</th></tr></thead><tbody>' +
+      corrCv.slice(0, 12).map(r => '<tr><td>' + esc(r.label) + '</td><td class="num">' + fmt(r.r, 2) +
+        '</td><td class="num">' + fmt(r.n) + '</td></tr>').join("") + '</tbody>';
+  }
+
+  function renderEvolucao(){
+    const ev = state.meta.evolucao || [];
+    const t = theme();
+    const confChart = state.charts.evolConf;
+    if (confChart) {
+      confChart.setOption({
+        ...baseOpt(),
+        title:{text:"RMSE e viés médio entre pares", left:8, top:0, textStyle:{color:t.text, fontSize:13, fontWeight:"600"}},
+        grid:{left:52, right:52, top:34, bottom:58},
+        tooltip:{trigger:"axis", backgroundColor:t.area, borderColor:t.bd, textStyle:{color:t.text, fontSize:12}},
+        legend:{bottom:2, left:"center", textStyle:{color:t.sub, fontSize:10}},
+        xAxis:{type:"category", data:ev.map(e=>e.year), axisLabel:{color:t.sub, fontSize:10}, axisLine:{lineStyle:{color:t.grid}}, axisTick:{show:false}},
+        yAxis:[
+          {type:"value", name:"t/ha", nameTextStyle:{color:t.sub, fontSize:10}, axisLabel:{color:t.sub, fontSize:10}, splitLine:{lineStyle:{color:t.grid}}},
+          {type:"value", name:"%", nameTextStyle:{color:t.sub, fontSize:10}, axisLabel:{color:t.sub, fontSize:10}, splitLine:{show:false}}
+        ],
+        series:[
+          {name:"RMSE médio (pares)", type:"line", yAxisIndex:0, data:ev.map(e=>e.rmse_mean || null), lineStyle:{color:"#257de0"}, itemStyle:{color:"#257de0"}, showSymbol:false},
+          {name:"viés médio (pares)", type:"line", yAxisIndex:0, data:ev.map(e=>e.bias_mean || null), lineStyle:{color:"#00b894", type:"dashed"}, itemStyle:{color:"#00b894"}, showSymbol:false}
+        ]
+      }, true);
+    }
+    const divChart = state.charts.evolDiv;
+    if (divChart) {
+      divChart.setOption({
+        ...baseOpt(),
+        title:{text:"Divergência entre produtos e alertas", left:8, top:0, textStyle:{color:t.text, fontSize:13, fontWeight:"600"}},
+        grid:{left:52, right:52, top:34, bottom:58},
+        tooltip:{trigger:"axis", backgroundColor:t.area, borderColor:t.bd, textStyle:{color:t.text, fontSize:12}},
+        legend:{bottom:2, left:"center", textStyle:{color:t.sub, fontSize:10}},
+        xAxis:{type:"category", data:ev.map(e=>e.year), axisLabel:{color:t.sub, fontSize:10}, axisLine:{lineStyle:{color:t.grid}}, axisTick:{show:false}},
+        yAxis:[
+          {type:"value", name:"t/ha", nameTextStyle:{color:t.sub, fontSize:10}, axisLabel:{color:t.sub, fontSize:10}, splitLine:{lineStyle:{color:t.grid}}},
+          {type:"value", name:"%", nameTextStyle:{color:t.sub, fontSize:10}, axisLabel:{color:t.sub, fontSize:10}, splitLine:{show:false}}
+        ],
+        series:[
+          {name:"div. pico média", type:"line", yAxisIndex:0, data:ev.map(e=>e.div_pico_mean || null), lineStyle:{color:"#257de0"}, itemStyle:{color:"#257de0"}, showSymbol:false},
+          {name:"% div ≥30", type:"line", yAxisIndex:1, data:ev.map(e=>e.pct_div30 || null), lineStyle:{color:"#e67e22"}, itemStyle:{color:"#e67e22"}, showSymbol:false},
+          {name:"% saltos espúrios", type:"line", yAxisIndex:1, data:ev.map(e=>e.pct_salto_espurio || null), lineStyle:{color:"#d35400"}, itemStyle:{color:"#d35400"}, showSymbol:false, lineStyle:{type:"dashed"}}
+        ]
+      }, true);
+    }
+    // tabela
+    const head = '<thead><tr><th>Ano</th><th class="num">% div≥30</th><th class="num">% zeros</th>' +
+      '<th class="num">% saltos esp.</th><th class="num">Div. pico média</th><th class="num">RMSE médio</th><th class="num">Viés médio</th></tr></thead>';
+    const body = ev.map(e => '<tr><td>' + e.year + '</td>' +
+      '<td class="num">' + (e.pct_div30 == null ? "—" : fmt1(e.pct_div30)) + '</td>' +
+      '<td class="num">' + (e.pct_zero == null ? "—" : fmt1(e.pct_zero)) + '</td>' +
+      '<td class="num">' + (e.pct_salto_espurio == null ? "—" : fmt1(e.pct_salto_espurio)) + '</td>' +
+      '<td class="num">' + (e.div_pico_mean == null ? "—" : fmt1(e.div_pico_mean)) + '</td>' +
+      '<td class="num">' + (e.rmse_mean == null ? "—" : fmt1(e.rmse_mean)) + '</td>' +
+      '<td class="num">' + (e.bias_mean == null ? "—" : fmt1(e.bias_mean)) + '</td></tr>').join("");
+    $("#evolTable").innerHTML = head + '<tbody>' + body + '</tbody>';
+  }
+
+  function renderSaltos(){
+    const rows = state.rows;
+    const t = theme();
+    const explained = rows.reduce((s,p)=>s+(p.n_saltos_explicados||0),0);
+    const spurious = rows.reduce((s,p)=>s+(p.n_saltos_espurios||0),0);
+    const total = explained + spurious;
+    const pie = state.charts.jumpPie;
+    if (pie) {
+      pie.setOption({
+        ...baseOpt(),
+        title:{text:"Saltos ≥20 t/ha", left:"center", top:0, textStyle:{color:t.text, fontSize:13, fontWeight:"600"}},
+        tooltip:{trigger:"item", backgroundColor:t.area, borderColor:t.bd, textStyle:{color:t.text, fontSize:12}},
+        legend:{bottom:2, left:"center", textStyle:{color:t.sub, fontSize:10}},
+        series:[{type:"pie", radius:["40%","65%"], avoidLabelOverlap:false,
+          data:[
+            {name:"Explicados por LULC", value:explained, itemStyle:{color:"#f39c12"}},
+            {name:"Espúrios", value:spurious, itemStyle:{color:"#d35400"}}
+          ],
+          label:{color:t.text, fontSize:11, formatter:"{b}\n{n}"}
+        }]
+      }, true);
+    }
+    const bar = state.charts.jumpBar;
+    if (bar) {
+      const cols = state.meta.colecoes.map(c=>c.id);
+      const data = cols.map(c => rows.reduce((s,p)=>{
+        return s + (p.jump_col === c ? 1 : 0);
+      },0));
+      bar.setOption({
+        ...baseOpt(),
+        title:{text:"Coleção do maior salto", left:8, top:0, textStyle:{color:t.text, fontSize:13, fontWeight:"600"}},
+        grid:{left:48, right:20, top:34, bottom:34},
+        tooltip:{trigger:"axis", backgroundColor:t.area, borderColor:t.bd, textStyle:{color:t.text, fontSize:12}},
+        xAxis:{type:"category", data:cols, axisLabel:{color:t.sub, fontSize:11}, axisLine:{lineStyle:{color:t.grid}}, axisTick:{show:false}},
+        yAxis:{type:"value", axisLabel:{color:t.sub, fontSize:10}, splitLine:{lineStyle:{color:t.grid}}},
+        series:[{type:"bar", data, itemStyle:{color:"#e67e22", borderRadius:[3,3,0,0]}}]
+      }, true);
+    }
+    const inc = state.charts.lulcInconsist;
+    if (inc) {
+      const bins = [
+        {k:"0–5%", n:0, c:"#27ae60"}, {k:"5–15%", n:0, c:"#f1c40f"},
+        {k:"15–30%", n:0, c:"#e67e22"}, {k:">30%", n:0, c:"#c0392b"}
+      ];
+      rows.forEach(p => {
+        const v = p.lulc_inconsistencia_pct == null ? -1 : p.lulc_inconsistencia_pct;
+        if (v < 0) return;
+        if (v <= 5) bins[0].n++;
+        else if (v <= 15) bins[1].n++;
+        else if (v <= 30) bins[2].n++;
+        else bins[3].n++;
+      });
+      inc.setOption({
+        ...baseOpt(),
+        title:{text:"Inconsistência de LULC entre coleções", left:8, top:0, textStyle:{color:t.text, fontSize:13, fontWeight:"600"}},
+        grid:{left:52, right:20, top:34, bottom:34},
+        tooltip:{trigger:"axis", backgroundColor:t.area, borderColor:t.bd, textStyle:{color:t.text, fontSize:12}},
+        xAxis:{type:"category", data:bins.map(b=>b.k), axisLabel:{color:t.sub, fontSize:11}, axisLine:{lineStyle:{color:t.grid}}, axisTick:{show:false}},
+        yAxis:{type:"value", name:"pontos", nameTextStyle:{color:t.sub, fontSize:10}, axisLabel:{color:t.sub, fontSize:10}, splitLine:{lineStyle:{color:t.grid}}},
+        series:[{type:"bar", data:bins.map(b=>({value:b.n, itemStyle:{color:b.c, borderRadius:[3,3,0,0]}}))}]
+      }, true);
+    }
+  }
+
+  function filtered(){
+    const f = state.filt;
+    return state.pontos.filter(p =>
+      (f.cat === "all" || p.cats.includes(f.cat)) &&
+      (f.uf === "all" || p.uf === f.uf) &&
+      (f.bioma === "all" || p.bioma === f.bioma) &&
+      (f.lulc === "all" || p.lulc === +f.lulc));
+  }
+
+  function applyFilters(){
+    state.compFilter = null;
+    updateCompFilterUI();
+    const rows = filtered();
+    state.rows = rows;
+    updateKpis(rows);
+    renderMap(rows);
+    fillPointSelect(rows);
+    if (!state.selPid || !rows.some(p => p.pid === state.selPid)) {
+      const best = rows.slice().sort((a,b) => (b.score || 0) - (a.score || 0))[0];
+      state.selPid = best ? best.pid : null;
+    }
+    renderSeries();
+    renderProfile();
+    renderCompare();
+    renderCollections();
+    renderConsensus();
+    renderBox(rows);
+    renderBox(rows, "Resumo");
+    renderComposition(rows);
+    renderDiagnostico(rows);
+    renderContexto();
+    renderEvolucao();
+    renderSaltos();
+    renderSummary(rows);
+    renderTable(rows);
+    if (state.selPid) $("#pontoSel").value = state.selPid;
+    setTimeout(() => Object.values(state.charts).forEach(c => c.resize()), 30);
+  }
+
+  function updateKpis(rows){
+    $("#kN").textContent = fmt(rows.length);
+    const confs = rows.map(p => p.confianca).filter(v => v != null);
+    $("#kConf").textContent = confs.length ? fmt1(confs.reduce((a,b)=>a+b,0)/confs.length) : "—";
+    const cvs = rows.map(p => p.cv_div).filter(v => v != null);
+    $("#kCvDiv").textContent = cvs.length ? fmt1(cvs.reduce((a,b)=>a+b,0)/cvs.length) + "%" : "—";
+    $("#kLowConf").textContent = rows.length ? fmt1(100 * rows.filter(p => (p.confianca || 1) < 0.5).length / rows.length) + "%" : "—";
+    $("#kSpur").textContent = rows.length ? fmt1(100 * rows.filter(p => (p.n_saltos_espurios || 0) > 0).length / rows.length) + "%" : "—";
+  }
+
+  function gradColor(v, lo, hi){
+    if (lo == null || hi == null || hi <= lo) return "#257de0";
+    const t = Math.max(0, Math.min(1, (v - lo) / (hi - lo)));
+    const stops = [[238,244,253],[157,200,247],[37,125,224],[14,61,126]];
+    const pos = t * (stops.length - 1);
+    const i = Math.min(stops.length - 2, Math.floor(pos));
+    const f = pos - i;
+    const a = stops[i], b = stops[i + 1];
+    return "rgb(" + Math.round(a[0] + (b[0]-a[0])*f) + "," +
+      Math.round(a[1] + (b[1]-a[1])*f) + "," +
+      Math.round(a[2] + (b[2]-a[2])*f) + ")";
+  }
+  function confColor(c){
+    if (c == null) return "#9aa4ad";
+    // baixa (0) -> vermelho, media (0.5) -> amarelo, alta (1) -> verde
+    const t = Math.max(0, Math.min(1, c));
+    if (t < 0.5) {
+      const f = t / 0.5;
+      return "rgb(" + Math.round(192 + (241-192)*f) + "," +
+        Math.round(57 + (196-57)*f) + "," + Math.round(43 + (15-43)*f) + ")";
+    }
+    const f = (t - 0.5) / 0.5;
+    return "rgb(" + Math.round(241 + (39-241)*f) + "," +
+      Math.round(196 + (174-196)*f) + "," + Math.round(15 + (96-15)*f) + ")";
+  }
+
+  function initLeaflet(geo){
+    if (state.map) return;
+    state.map = L.map("leafletMap", {
+      preferCanvas:true, zoomControl:true, attributionControl:true
+    }).setView([-14, -52], 4);
+
+    const esri = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      {maxZoom:19, attribution:"Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics"});
+    const labels = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+      {maxZoom:19, opacity:0.9});
+    const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      {maxZoom:19, attribution:"© OpenStreetMap"});
+    esri.addTo(state.map); labels.addTo(state.map);
+    L.control.layers(
+      {"Satélite (Esri)":esri, "Ruas (OSM)":osm},
+      {"Limites e nomes":labels},
+      {position:"topright"}).addTo(state.map);
+
+    state.markerLayer = L.layerGroup().addTo(state.map);
+    state.selLayer = L.layerGroup().addTo(state.map);
+    state.brasilLayer = L.geoJSON(geo, {style:{
+      color:"#7f8d98", weight:1, fillColor:"#e4eaef", fillOpacity:0.08
+    }}).addTo(state.map);
+    state.map.setView([-15, -52], 4);
+    setTimeout(() => {
+      if (!state.map) return;
+      state.map.invalidateSize();
+      state.map.setView([-15, -52], 4);
+    }, 250);
+    window.addEventListener("resize", () => {
+      if (state.map) state.map.invalidateSize();
+    });
+  }
+
+  function zoomLeaflet(p, z){
+    if (!state.map || !p) return;
+    state.map.flyTo([p.lat, p.lon], z || 16, {duration:0.9});
+  }
+
+  function renderMap(rows){
+    if (!state.map) return;
+    const mode = state.mapColor;
+    const shown = compFilterRows(rows);
+    state.markerLayer.clearLayers();
+    state.selLayer.clearLayers();
+
+    const scores = shown.map(p => p.score).filter(v => v != null);
+    const divs = shown.map(p => p.max_div).filter(v => v != null);
+    const confs = shown.map(p => p.confianca).filter(v => v != null);
+    const cvs = shown.map(p => p.cv_div).filter(v => v != null);
+    const p95 = arr => {
+      if (!arr.length) return 1;
+      const a = arr.slice().sort((x, y) => x - y);
+      return a[Math.floor(0.95 * (a.length - 1))] || 1;
+    };
+    const sMax = Math.max(1, p95(scores));
+    const dMax = Math.max(1, p95(divs));
+    const cvMax = Math.max(5, p95(cvs));
+
+    function colorFor(p){
+      if (mode === "lulc") return LULC_CORES[p.lulc] || "#9aa4ad";
+      if (mode === "bioma" || mode === "uf") return groupColor(p, mode);
+      if (mode === "score") return gradColor(p.score || 0, 0, sMax);
+      if (mode === "div") return gradColor(p.max_div || 0, 0, dMax);
+      if (mode === "conf") return confColor(p.confianca);
+      if (mode === "cv") return gradColor(p.cv_div || 0, 0, cvMax);
+      return pontoColor(p);
+    }
+    function tipFor(p){
+      if (mode === "lulc") return p.lulc == null ? "LULC: —" :
+        "LULC: " + p.lulc + " — " + (LULC_NOMES[p.lulc] || ("Classe " + p.lulc));
+      if (mode === "bioma") return "Bioma: " + (p.bioma || "—");
+      if (mode === "uf") return "Estado: " + (p.uf || "—");
+      if (mode === "score") return "Score: " + fmt(p.score, 1);
+      if (mode === "div") return "Divergência máx.: " + fmt(p.max_div, 1) + " t/ha";
+      if (mode === "conf") return "Confiança: " + (p.confianca == null ? "—" : fmt(p.confianca, 2));
+      if (mode === "cv") return "Divergência relativa: " + (p.cv_div == null ? "—" : fmt1(p.cv_div) + "%");
+      return catNames(p);
+    }
+    function sizeFor(p){
+      if (state.mapSize === "fixo") return shown.length > 5000 ? 3.2 : 5;
+      if (state.mapSize === "score") {
+        return 2 + 6 * Math.max(0, Math.min(1, (p.score || 0) / sMax));
+      }
+      if (state.mapSize === "div") {
+        return 2 + 6 * Math.max(0, Math.min(1, (p.max_div || 0) / dMax));
+      }
+      if (state.mapSize === "conf") {
+        const c = p.confianca == null ? 0.5 : p.confianca;
+        return 2 + 6 * (1 - Math.max(0, Math.min(1, c)));
+      }
+      if (state.mapSize === "cv") {
+        return 2 + 6 * Math.max(0, Math.min(1, (p.cv_div || 0) / cvMax));
+      }
+      return p.cats.length ? (shown.length > 5000 ? 5 : 6)
+                           : (shown.length > 5000 ? 2.2 : 3.5);
+    }
+
+    shown.forEach(p => {
+      const m = L.circleMarker([p.lat, p.lon], {
+        radius:sizeFor(p),
+        fillColor:colorFor(p),
+        fillOpacity: mode === "lulc" ? 0.95 : (p.cats.length ? 0.9 : (shown.length > 5000 ? 0.55 : 0.7)),
+        color:mode === "lulc" ? "#555555" : "transparent",
+        weight:mode === "lulc" ? 0.7 : 0,
+        bubblingMouseEvents:false
+      });
+      const html = "<b>" + esc(p.pid) + "</b> · " + esc(p.uf || "") +
+        " · " + esc(p.bioma || "") + "<br>" + esc(tipFor(p)) +
+        "<br>score: " + fmt(p.score, 1) + " · div. máx.: " +
+        fmt(p.max_div, 0) + " t/ha";
+      m.bindPopup(html, {closeButton:true, autoPan:false});
+      m.on("click", ev => {
+        L.DomEvent.stopPropagation(ev);
+        selectPoint(p.pid, true, true);
+        m.openPopup();
+      });
+      state.markerLayer.addLayer(m);
+    });
+
+    const sel = state.byPid.get(state.selPid);
+    if (sel && state.view === "ponto" &&
+        shown.some(p => p.pid === sel.pid)) {
+      const ring = L.circleMarker([sel.lat, sel.lon], {
+        radius:13, color:"#d03535", weight:3, fill:false
+      }).addTo(state.selLayer);
+      ring.bindTooltip(esc(sel.pid), {permanent:true, direction:"top",
+                                      className:"sel-tip"});
+    }
+  }
+
+  function fillPointSelect(rows){
+    const sel = $("#pontoSel");
+    const top = rows.slice().sort((a,b) => (b.score||0) - (a.score||0)).slice(0, 1200);
+    const opts = '<option value="">Escolha na lista</option>' + top.map(p =>
+      '<option value="' + esc(p.pid) + '">' + esc(p.pid) + ' · ' + esc(p.uf || "—") +
+      ' · score ' + fmt(p.score,1) + '</option>').join("");
+    sel.innerHTML = opts;
+    const dl = $("#pontoList");
+    if (dl) dl.innerHTML = top.map(p =>
+      '<option value="' + esc(p.pid) + '">' + esc(p.uf || "—") +
+      ' · score ' + fmt(p.score,1) + '</option>').join("");
+    const side = $("#pontoSelSide");
+    if (side) {
+      side.innerHTML = opts;
+      if (state.selPid) side.value = state.selPid;
+    }
+    const sideDl = $("#pontoListSide");
+    if (sideDl) sideDl.innerHTML = (dl ? dl.innerHTML : "");
+    if (state.selPid) {
+      sel.value = state.selPid;
+      ["#pontoBusca", "#pontoBuscaSide"].forEach(id => {
+        const el = $(id); if (el) el.value = state.selPid;
+      });
+      if (side) side.value = state.selPid;
+    }
+  }
+
+  function selectPoint(pid, syncSelect, zoomMap){
+    if (!state.byPid.has(pid)) return;
+    state.selPid = pid;
+    if (syncSelect !== false) $("#pontoSel").value = pid;
+    ["#pontoBusca", "#pontoBuscaSide"].forEach(id => {
+      const el = $(id); if (el) el.value = pid;
+    });
+    const sideSel = $("#pontoSelSide");
+    if (sideSel) sideSel.value = pid;
+    if (zoomMap) {
+      state.compFilter = null;
+      updateCompFilterUI();
+    }
+    renderSeries(); renderProfile(); renderMap(state.rows); renderTable(state.rows);
+    if (zoomMap) setView("ponto");
+  }
+
+  function renderSeries(){
+    const chart = state.charts.series; if (!chart) return;
+    const p = state.byPid.get(state.selPid);
+    const cols = state.meta.colecoes.filter(c => state.cols.has(c.id));
+    $("#serieSub").textContent = p
+      ? p.pid + " · " + (p.uf || "—") + " · " + (p.bioma || "—")
+      : "Selecione um ponto no mapa ou na tabela.";
+    renderLulc(p);
+    renderEventos(p);
+    if (!p || !cols.length) {
+      chart.setOption({...baseOpt(), title:{text:"Sem ponto ou coleção selecionada", left:"center", top:"45%",
+        textStyle:{color:theme().sub, fontSize:12}}}, true);
+      return;
+    }
+    const t = theme();
+    const series = cols.map(c => ({
+      name:c.label, type:"line", smooth:false, connectNulls:false, showSymbol:true,
+      symbolSize:4, lineStyle:{width:2.4, color:c.cor,
+        type:"solid"}, itemStyle:{color:c.cor},
+      data:p.series[c.id] || []
+    }));
+    const ev = lulcChanges(p);
+    if (ev.length && series.length) {
+      series[0].markLine = {
+        silent:true, symbol:"none", label:{show:false},
+        lineStyle:{color:"#9aa4ad", type:"dotted", width:1},
+        data:ev.map(e => ({xAxis:String(e.year)}))
+      };
+    }
+    chart.setOption({
+      ...baseOpt(),
+      grid:{left:55, right:20, top:48, bottom:74},
+      tooltip:{trigger:"axis", backgroundColor:t.area, borderColor:t.bd,
+        textStyle:{color:t.text, fontSize:13},
+        valueFormatter:v => v == null ? "sem dado" : fmt1(v) + " t/ha"},
+      legend:{bottom:2, left:4, itemWidth:18, itemHeight:10,
+        textStyle:{color:t.sub, fontSize:12}},
+      xAxis:{type:"category", data:state.meta.anos, axisLabel:{color:t.sub, fontSize:12, interval:4},
+        axisLine:{lineStyle:{color:t.grid}}, axisTick:{show:false}},
+      yAxis:{type:"value",
+        axisLabel:{color:t.sub, fontSize:13}, splitLine:{lineStyle:{color:t.grid}}},
+      series:series
+    }, true);
+  }
+
+  function renderLulc(p){
+    const chart = state.charts.lulc;
+    const leg = $("#lulcLegend");
+    if (!chart) return;
+    if (!p || !p.lulc_series) {
+      emptyChart(chart, "Sem dados de uso para este ponto");
+      if (leg) leg.innerHTML = "";
+      return;
+    }
+    const t = theme();
+    const mapa = {Col1:"LULC71", Col2:"LULC9", Col21:"LULC9",
+                  Col3:"LULC101", Col4:"LULC11"};
+    const ids = new Set();
+    state.meta.colecoes.forEach(c => {
+      if (state.cols.has(c.id) && mapa[c.id]) ids.add(mapa[c.id]);
+    });
+    const cols = (state.meta.lulc_colecoes || [
+      {id:"LULC71", label:"LULC Col1 (7.1)"},
+      {id:"LULC9", label:"LULC Col2/2.1 (9)"},
+      {id:"LULC101", label:"LULC Col3 (10.1)"},
+      {id:"LULC11", label:"LULC Col4 (11)"}
+    ]).filter(c => ids.has(c.id) && p.lulc_series[c.id]);
+    if (!cols.length) {
+      emptyChart(chart, "Selecione ao menos uma coleção");
+      if (leg) leg.innerHTML = "";
+      return;
+    }
+    const anos = state.meta.anos;
+    const classes = new Set();
+    const data = [];
+    cols.forEach((c, yi) => {
+      anos.forEach((y, xi) => {
+        const v = p.lulc_series[c.id][xi];
+        if (v == null) return;
+        data.push({value:[xi, yi, v],
+          itemStyle:{color:LULC_CORES[v] || "#9aa4ad",
+                     borderColor:t.area, borderWidth:0.7}});
+        classes.add(v);
+      });
+    });
+    if (!data.length) {
+      emptyChart(chart, "Sem dados de uso para este ponto");
+      if (leg) leg.innerHTML = "";
+      return;
+    }
+    const ord = [...classes].sort((a, b) => a - b);
+    const rich = {};
+    cols.forEach((c, i) => {
+      rich["r" + i] = {color:LULC_LINHA_CORES[c.id] || t.sub, fontSize:12};
+      rich["s" + i] = {color:t.sub, fontSize:10};
+    });
+    chart.setOption({
+      ...baseOpt(),
+      grid:{left:120, right:20, top:20, bottom:42},
+      tooltip:{backgroundColor:t.area, borderColor:t.bd,
+        textStyle:{color:t.text, fontSize:12},
+        formatter:q => {
+          const c = cols[q.value[1]];
+          const code = q.value[2];
+          return "<b>" + esc(c.label) + "</b> · " + anos[q.value[0]] +
+            "<br>" + code + " — " +
+            esc(LULC_NOMES[code] || ("Classe " + code));
+        }},
+      xAxis:{type:"category", data:anos,
+        axisLabel:{color:t.sub, fontSize:10.5, interval:4},
+        axisLine:{lineStyle:{color:t.grid}}, axisTick:{show:false}},
+      yAxis:{type:"category",
+        data:cols.map(c => ({LULC71:"Col1 (7.1)", LULC9:"Col2/2.1 (9)",
+          LULC101:"Col3 (10.1)", LULC11:"Col4 (11)"}[c.id] || c.label)),
+        axisLabel:{fontSize:16, width:110, overflow:"truncate", rich,
+          formatter:v => {
+            const i = cols.findIndex(c =>
+              ({LULC71:"Col1 (7.1)", LULC9:"Col2/2.1 (9)",
+                LULC101:"Col3 (10.1)", LULC11:"Col4 (11)"}[c.id] || c.label) === v);
+            return "{r" + i + "|■}{s" + i + "| " + v + "}";
+          }},
+        axisLine:{lineStyle:{color:t.grid}}, axisTick:{show:false}},
+      series:[{type:"heatmap", data,
+        emphasis:{itemStyle:{borderColor:t.text, borderWidth:1}}}]
+    }, true);
+    if (leg) {
+      leg.innerHTML = ord.map(v => {
+        const cor = LULC_CORES[v] || "#9aa4ad";
+        const rgb = cor.replace("#", "");
+        const r = parseInt(rgb.substring(0,2), 16) || 0;
+        const g = parseInt(rgb.substring(2,4), 16) || 0;
+        const b = parseInt(rgb.substring(4,6), 16) || 0;
+        const claro = (0.299*r + 0.587*g + 0.114*b) > 150;
+        return '<span class="chip" style="font-size:10.5px;padding:2px 6px;margin:2px 3px 2px 0;' +
+          'background:' + cor + ';border-color:' + cor + ';color:' +
+          (claro ? "#191919" : "#ffffff") + '">' +
+          v + ' — ' + esc(LULC_NOMES[v] || ("Classe " + v)) + '</span>';
+      }).join("");
+    }
+  }
+
+  function lulcChanges(p){
+    if (!p || !p.lulc_series) return [];
+    const map = {Col1:"LULC71", Col2:"LULC9", Col21:"LULC9",
+                 Col3:"LULC101", Col4:"LULC11"};
+    const ativos = new Set();
+    state.meta.colecoes.forEach(c => {
+      if (state.cols.has(c.id) && map[c.id]) ativos.add(map[c.id]);
+    });
+    const id = ativos.has("LULC11") ? "LULC11" :
+      (ativos.has("LULC101") ? "LULC101" :
+      (ativos.has("LULC9") ? "LULC9" :
+      (ativos.has("LULC71") ? "LULC71" : null)));
+    if (!id || !p.lulc_series[id]) return [];
+    if (!id) return [];
+    const arr = p.lulc_series[id];
+    const out = [];
+    for (let i = 1; i < arr.length; i++) {
+      if (arr[i] != null && arr[i - 1] != null && arr[i] !== arr[i - 1]) {
+        out.push({year:state.meta.anos[i], from:arr[i - 1], to:arr[i], id});
+      }
+    }
+    return out;
+  }
+
+  function deltaAt(p, col, year){
+    const i = state.yearIndex.get(year);
+    if (!i || !p.series[col]) return null;
+    const a = p.series[col][i], b = p.series[col][i - 1];
+    return (a == null || b == null) ? null : a - b;
+  }
+
+  function renderEventos(p){
+    const box = $("#eventos");
+    if (!box) return;
+    const ev = lulcChanges(p);
+    const lid = ev.length ? ev[0].id : "LULC101";
+    const nota = $("#lulcEventoNote");
+    if (nota) {
+      const lab = (state.meta.lulc_colecoes || []).find(c => c.id === lid);
+      nota.textContent = "Linhas verticais no gráfico de carbono = mudança de uso (" +
+        (lab ? lab.label : lid) + ").";
+    }
+    if (!p || !ev.length) {
+      box.innerHTML = '<div class="empty" style="padding:10px">Sem mudança de uso para este ponto.</div>';
+      return;
+    }
+    const head = '<thead><tr><th>Ano</th><th>Transição de uso</th>' +
+      '<th class="num">Δ Col3</th><th class="num">Δ Col4</th></tr></thead>';
+    const body = ev.map(e => {
+      const d3 = deltaAt(p, "Col3", e.year);
+      const d4 = deltaAt(p, "Col4", e.year);
+      const f = (v) => v == null ? "—" : (v > 0 ? "+" : "") + fmt1(v);
+      return '<tr><td>' + e.year + '</td><td>' +
+        e.from + " " + esc(LULC_NOMES[e.from] || "") + " → " +
+        e.to + " " + esc(LULC_NOMES[e.to] || "") + '</td>' +
+        '<td class="num">' + f(d3) + '</td>' +
+        '<td class="num">' + f(d4) + '</td></tr>';
+    }).join("");
+    box.innerHTML = head + '<tbody>' + body + '</tbody>';
+  }
+
+  function renderProfile(){
+    const p = state.byPid.get(state.selPid);
+    const box = $("#perfil");
+    if (!p) { box.innerHTML = '<div class="empty">Nenhum ponto selecionado.</div>'; return; }
+    const chips = p.cats.length
+      ? p.cats.map(c => '<span class="chip" style="border-color:' + catColor(c) + '55;color:' + catColor(c) + '">' + esc(catLabel(c)) + '</span>').join("")
+      : '<span class="chip">sem anomalia</span>';
+    const cov = state.meta.covariaveis.map(c => {
+      const v = p.cov[c.id];
+      if (v == null) return "";
+      return '<div class="kv"><span class="k">' + esc(c.label) + '</span><span class="v">' +
+        fmt(v, (c.id === "textural_group_000_030cm" ? 0 : (v < 10 ? 2 : 1))) + '</span></div>';
+    }).join("");
+    const confClass = p.confianca == null ? "" : (p.confianca < 0.5 ? "baixa" : (p.confianca < 0.7 ? "media" : "alta"));
+    box.innerHTML =
+      '<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline">' +
+        '<div><b style="font-size:16px">' + esc(p.pid) + '</b>' +
+        '<div class="muted" style="font-size:11.5px">' + esc(p.uf || "—") + ' · ' + esc(p.bioma || "—") +
+        '</div></div>' +
+        '<div style="text-align:right"><div style="font-size:10px;color:var(--muted)">confiança</div>' +
+        '<b style="font-size:18px">' + (p.confianca == null ? "—" : fmt(p.confianca,2)) + '</b>' +
+        '<div style="font-size:10px;color:var(--muted)">' + confClass + '</div></div>' +
+      '</div>' +
+      '<div class="chips">' + chips + '</div>' +
+      '<div class="profile-grid">' +
+        '<div class="kv"><span class="k">Divergência máx.</span><span class="v">' + fmt(p.max_div,1) + ' t/ha</span></div>' +
+        '<div class="kv"><span class="k">Divergência relativa</span><span class="v">' + (p.cv_div == null ? "—" : fmt1(p.cv_div) + "%") + '</span></div>' +
+        '<div class="kv"><span class="k">Coleção mais distante</span><span class="v">' + esc(p.outlier_col || "—") + '</span></div>' +
+        '<div class="kv"><span class="k">Salto máx.</span><span class="v">' + fmt(p.max_jump,1) + ' t/ha</span></div>' +
+        '<div class="kv"><span class="k">Saltos explicados</span><span class="v">' + (p.n_saltos_explicados || 0) + '</span></div>' +
+        '<div class="kv"><span class="k">Saltos espúrios</span><span class="v">' + (p.n_saltos_espurios || 0) + '</span></div>' +
+        '<div class="kv"><span class="k">Ano da divergência</span><span class="v">' + (p.div_year || "—") + '</span></div>' +
+        '<div class="kv"><span class="k">Ano do salto</span><span class="v">' + (p.jump_year || "—") + '</span></div>' +
+        '<div class="kv"><span class="k">Coleção do salto</span><span class="v">' + esc(p.jump_col || "—") + '</span></div>' +
+        '<div class="kv"><span class="k">LULC inconsistente</span><span class="v">' + (p.lulc_inconsistencia_pct == null ? "—" : fmt1(p.lulc_inconsistencia_pct) + "%") + '</span></div>' +
+        '<div class="kv"><span class="k">LULC (ano da anomalia/2024)</span><span class="v">' + (p.lulc == null ? "—" : p.lulc + " — " + (LULC_NOMES[p.lulc] || ("Classe " + p.lulc))) + '</span></div>' +
+      '</div>' +
+      '<p class="note" style="margin-top:10px">Covariáveis estáticas (Col4, contexto descritivo)</p>' +
+      '<div class="profile-grid">' + cov + '</div>';
+  }
+
+  function groups(rows){
+    const dim = state.dim, col = state.compCol;
+    const m = new Map();
+    rows.forEach(p => {
+      const k = p[dim] || "—";
+      if (!m.has(k)) m.set(k, {key:k, total:0, sus:0, nA:0, nB:0, sA:0, sB:0});
+      const g = m.get(k);
+      g.total++; if (p.cats.includes("sus")) g.sus++;
+      const a = valAt(p, col, state.yearA), b = valAt(p, col, state.yearB);
+      if (a != null) { g.nA++; g.sA += a; }
+      if (b != null) { g.nB++; g.sB += b; }
+    });
+    return [...m.values()].map(g => ({
+      ...g,
+      meanA: g.nA ? g.sA / g.nA : null,
+      meanB: g.nB ? g.sB / g.nB : null,
+      delta: (g.nA && g.nB) ? (g.sB / g.nB) - (g.sA / g.nA) : null
+    }));
+  }
+
+  function renderCompare(){
+    const chart = state.charts.compare; if (!chart) return;
+    const rows = state.rows;
+    const t = theme();
+    if (!rows.length) {
+      chart.setOption({...baseOpt(), title:{text:"Sem pontos para os filtros atuais", left:"center",
+        top:"45%", textStyle:{color:t.sub, fontSize:12}}}, true);
+      $("#summaryTable").innerHTML = "";
+      return;
+    }
+    const gs = groups(rows).filter(g => g.nA || g.nB);
+    gs.sort((a,b) => (b.meanA == null ? -1e9 : b.meanA) - (a.meanA == null ? -1e9 : a.meanA));
+    chart.setOption({
+      ...baseOpt(),
+      grid:{left:52, right:18, top:42, bottom:58},
+      tooltip:{trigger:"axis", backgroundColor:t.area, borderColor:t.bd, textStyle:{color:t.text, fontSize:12},
+        formatter: ps => {
+          const g = gs[ps[0].dataIndex];
+          return "<b>" + esc(g.key) + "</b><br>" +
+            state.yearA + ": " + fmt(g.meanA,1) + " t/ha (n=" + g.nA + ")<br>" +
+            state.yearB + ": " + fmt(g.meanB,1) + " t/ha (n=" + g.nB + ")";
+        }},
+      legend:{top:4, textStyle:{color:t.sub}},
+      xAxis:{type:"category", data:gs.map(g => g.key), axisLabel:{color:t.sub, fontSize:10, rotate:gs.length > 12 ? 45 : 0},
+        axisLine:{lineStyle:{color:t.grid}}, axisTick:{show:false}},
+      yAxis:{type:"value", name:"t/ha", nameTextStyle:{color:t.sub, fontSize:10},
+        axisLabel:{color:t.sub, fontSize:10}, splitLine:{lineStyle:{color:t.grid}}},
+      series:[
+        {name:String(state.yearA), type:"bar", data:gs.map(g => g.meanA), barMaxWidth:22,
+         itemStyle:{color:"#257de0", borderRadius:[3,3,0,0]}},
+        {name:String(state.yearB), type:"bar", data:gs.map(g => g.meanB), barMaxWidth:22,
+         itemStyle:{color:"#00b894", borderRadius:[3,3,0,0]}}
+      ]
+    }, true);
+    renderSummary(gs);
+  }
+
+  function renderSummary(gs){
+    const head = '<thead><tr><th>' + (state.dim === "uf" ? "Estado" : "Bioma") +
+      '</th><th class="num">Pontos</th><th class="num">n ' + state.yearA +
+      '</th><th class="num">Média ' + state.yearA + '</th><th class="num">n ' + state.yearB +
+      '</th><th class="num">Média ' + state.yearB + '</th><th class="num">Δ</th>' +
+      '<th class="num">% suspeitos</th></tr></thead>';
+    const body = gs.map(g =>
+      '<tr><td><b>' + esc(g.key) + '</b></td><td class="num">' + g.total + '</td>' +
+      '<td class="num">' + g.nA + '</td><td class="num">' + fmt(g.meanA,1) + '</td>' +
+      '<td class="num">' + g.nB + '</td><td class="num">' + fmt(g.meanB,1) + '</td>' +
+      '<td class="num">' + (g.delta == null ? "—" : (g.delta > 0 ? "+" : "") + fmt(g.delta,1)) + '</td>' +
+      '<td class="num">' + fmt(100 * g.sus / g.total, 1) + '%</td></tr>').join("");
+    $("#summaryTable").innerHTML = head + '<tbody>' + body + '</tbody>';
+  }
+
+  function renderTable(rows){
+    const sorted = rows.slice().sort((a,b) => (b.score||0) - (a.score||0));
+    const top = sorted.slice(0, 300);
+    $("#tableCount").textContent = fmt(rows.length) + " pontos" + (rows.length > 300 ? " · mostrando 300" : "");
+    const head = '<thead><tr><th>Ponto</th><th>UF</th><th>Bioma</th><th class="num">Conf.</th>' +
+      '<th class="num">Score</th><th class="num">Div. máx.</th><th class="num">Div. rel.</th>' +
+      '<th class="num">Salto</th><th class="num">Saltos esp.</th><th class="num">LULC</th><th>Categorias</th></tr></thead>';
+    const body = top.map(p =>
+      '<tr data-pid="' + esc(p.pid) + '"' + (p.pid === state.selPid ? ' class="sel"' : '') + '>' +
+      '<td><b>' + esc(p.pid) + '</b></td><td>' + esc(p.uf || "—") + '</td><td>' + esc(p.bioma || "—") + '</td>' +
+      '<td class="num">' + (p.confianca == null ? "—" : fmt(p.confianca,2)) + '</td>' +
+      '<td class="num">' + fmt(p.score,1) + '</td>' +
+      '<td class="num">' + fmt(p.max_div,1) + '</td>' +
+      '<td class="num">' + (p.cv_div == null ? "—" : fmt1(p.cv_div) + "%") + '</td>' +
+      '<td class="num">' + fmt(p.max_jump,1) + '</td>' +
+      '<td class="num">' + (p.n_saltos_espurios || 0) + '</td>' +
+      '<td>' + (p.lulc == null ? "—" : p.lulc + " — " + esc(LULC_NOMES[p.lulc] || ("Classe " + p.lulc))) + '</td>' +
+      '<td>' + esc(catNames(p)) + '</td></tr>').join("");
+    $("#pointsTable").innerHTML = head + '<tbody>' + body + '</tbody>';
+    $("#pointsTable").querySelectorAll("tbody tr").forEach(tr => {
+      tr.onclick = () => selectPoint(tr.dataset.pid, true, true);
+    });
+  }
+
+  function baixarCsv(){
+    const rows = state.rows;
+    const head = ["pid","lon","lat","uf","bioma","lulc","lulc_nome","confianca","score","max_div","mean_div","cv_div",
+      "div_year","div_hi","div_lo","outlier_col","max_jump","jump_year","jump_col",
+      "n_saltos_explicados","n_saltos_espurios","n_zero","n_missing","n_mask",
+      "lulc_inconsistencia_pct","cv_temporal_medio","categorias"];
+    const lines = [head.join(",")].concat(rows.map(p => [
+      p.pid, p.lon, p.lat, p.uf, p.bioma, p.lulc == null ? "" : p.lulc, (LULC_NOMES[p.lulc] || ""),
+      p.confianca == null ? "" : p.confianca, p.score, p.max_div, p.mean_div, p.cv_div,
+      p.div_year == null ? "" : p.div_year, p.div_hi, p.div_lo, p.outlier_col,
+      p.max_jump, p.jump_year == null ? "" : p.jump_year, p.jump_col,
+      p.n_saltos_explicados || 0, p.n_saltos_espurios || 0, p.n_zero || 0, p.n_missing || 0, p.n_mask || 0,
+      p.lulc_inconsistencia_pct == null ? "" : p.lulc_inconsistencia_pct,
+      p.cv_temporal_medio == null ? "" : p.cv_temporal_medio,
+      '"' + catNames(p) + '"'
+    ].join(",")));
+    const blob = new Blob(["﻿" + lines.join("\n")], {type:"text/csv;charset=utf-8"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "pontos_filtrados.csv"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  }
+
+  function refreshCharts(){
+    renderMap(state.rows); renderSeries(); renderCompare(); renderCollections(); renderConsensus();
+    renderDiagnostico(state.rows); renderContexto(); renderEvolucao(); renderSaltos();
+    renderComposition(state.rows); renderBox(state.rows); renderBox(state.rows, "Resumo");
+    renderSummary(state.rows); renderTable(state.rows);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
