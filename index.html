@@ -25,6 +25,7 @@
       <a href="#tabela">Tabela</a>
     </div>
     <span class="badge" id="covBadge">—</span>
+    <button class="theme-btn" id="expandBtn" title="Abrir os gráficos em uma nova guia">⤢</button>
     <button class="theme-btn" id="themeBtn" title="Tema claro/escuro">☾</button>
   </div>
 </div>
@@ -114,14 +115,22 @@
 
       <section class="card" id="carbono">
         <div class="card-head">
-          <div><h2>Estoque de COS médio por classe e ano</h2><p>t/ha dos pixels com COS válido; todas as classes.</p></div>
+          <div><h2>Estoque de COS médio por classe e ano</h2><p>COS médio (t/ha) dos pixels com COS válido; todas as classes.</p></div>
         </div>
         <div class="chart tall" id="heatChart"></div>
+        <div class="heat-legend">
+          <span id="heatMin">—</span>
+          <span class="ramp"></span>
+          <span id="heatMax">—</span>
+          <span class="unit">t/ha</span>
+          <span class="empty"><i></i> sem COS</span>
+        </div>
       </section>
 
       <section class="card">
         <div class="card-head">
-          <div><h2>Área × estoque de COS no ano</h2><p>Cada ponto é uma classe; eixo X em ha (escala log).</p></div>
+          <div><h2 id="scatterTitle">Área × estoque de COS no ano</h2><p id="scatterSub">Cada ponto é uma classe; eixo X em ha (escala log).</p></div>
+          <select id="scatterAno" class="mini" title="Ano do gráfico (ou média de todos os anos)"></select>
         </div>
         <div class="chart medium" id="scatterChart"></div>
       </section>

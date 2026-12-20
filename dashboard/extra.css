@@ -105,6 +105,31 @@
   border-radius:7px;padding:5px 8px;font-size:11px;font-weight:600;cursor:pointer}
 .mini-actions button:hover{border-color:var(--accent);color:var(--accent)}
 
+.card-head select.mini{width:auto;min-width:86px;padding:5px 7px;font-size:11.5px}
+.heat-legend{display:flex;align-items:center;gap:8px;margin:8px 4px 0;font-size:10.5px;color:var(--text-2)}
+.heat-legend .ramp{flex:1;height:12px;border-radius:3px;border:1px solid var(--border);
+  background:linear-gradient(90deg,#ffffe5,#fff7bc,#fee391,#fec44f,#fe9929,#ec7014,#cc4c02,#993404,#662506)}
+.heat-legend .unit{color:var(--muted);white-space:nowrap}
+.heat-legend .empty{display:inline-flex;align-items:center;gap:4px;color:var(--muted);white-space:nowrap}
+.heat-legend .empty i{width:11px;height:11px;border:1px solid var(--border);border-radius:2px;background:transparent}
+
+/* modo painel: aberto em nova guia, sem hero/KPIs e com gráficos maiores */
+html[data-painel="1"] .app{display:block;max-width:none;padding:14px 20px 28px}
+html[data-painel="1"] .hero,
+html[data-painel="1"] .kpis,
+html[data-painel="1"] #expandBtn{display:none!important}
+html[data-painel="1"] .topbar .nav{display:none}
+html[data-painel="1"] .sidebar{position:static;display:flex;flex-direction:row;gap:14px;
+  align-items:flex-start;overflow-x:auto;padding:0 0 12px;margin-bottom:6px}
+html[data-painel="1"] .sidebar .card{flex:0 0 270px}
+html[data-painel="1"] .sidebar .card:nth-child(2){flex:0 0 340px}
+html[data-painel="1"] .sidebar .card:nth-child(3){display:none}
+html[data-painel="1"] .sidebar .card:first-child .hint{display:none}
+html[data-painel="1"] .sidebar .use-list{max-height:120px}
+html[data-painel="1"] .chart.medium{height:540px}
+html[data-painel="1"] .chart.tall{height:760px}
+html[data-painel="1"] .chart.sankey{height:640px}
+html[data-painel="1"] .chart.map{height:720px}
 .chart.tall{height:620px}
 .chart.sankey{height:520px}
 .chart.medium{height:430px}
